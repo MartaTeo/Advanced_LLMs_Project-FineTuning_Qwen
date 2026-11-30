@@ -121,6 +121,10 @@ uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence
 | Base model, A's prompt, generated | 0.19 | 0.40 | 99% | answers SUPPORTS to 99% of pairs |
 | Base model, verdict scored | 0.19 | 0.40 | 100% | SUPPORTS for every pair |
 | Base model, B's prompt, generated | 0.18 | 0.32 | 82% | evidence F1 0.23 |
+| A, verdict only, 250 pairs | 0.45 | 0.46 | 100% | best epoch 3 |
+| B, evidence then verdict, 250 pairs | 0.42 | 0.46 | 100% | best epoch 2; evidence F1 0.29 |
+
+With 184 pairs, the 95% bootstrap interval on macro-F1 is about ±0.07 (base model 0.16–0.22, A 0.37–0.52, B 0.34–0.49).
 
 ## Working on the code
 
