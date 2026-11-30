@@ -45,11 +45,82 @@ uv run --with jupyter jupyter lab
 - **Grouped split:** a claim and its negation often share an abstract, so train and val are split by connected groups of claims and abstracts. No claim or abstract appears in both.
 - **Test set:** `claims_test.jsonl` has no public labels, so the official dev claims are our test set. Nothing looks at them (inputs, labels or scores) until the final evaluation, which scores every system once.
 
+## Running the experiments
+
+Every command picks the device itself: CUDA, then Apple MPS, then CPU.
+
+**Check the pipeline** (any machine, under a minute on an M3 Max):
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run python -m scifact_lora.train --format evidence --smoke
+```
+
+**Base model on validation**, in three modes:
+- generating approach A's JSON;
+- choosing the verdict whose complete answer has the highest log-probability;
+- generating approach B's JSON.
+
+```bash
+uv run python -m scifact_lora.predict --name base_verdict_generate --format verdict
+```
+
+```bash
+uv run python -m scifact_lora.predict --name base_verdict_score --format verdict --mode score
+```
+
+```bash
+uv run python -m scifact_lora.predict --name base_evidence_generate --format evidence
+```
+
+**LoRA fine-tuning**: `--format verdict` is approach A and `--format evidence` is approach B. `--n_train` takes the first N pairs of a seeded shuffle, so smaller training sets are contained in larger ones.
+
+```bash
+uv run python -m scifact_lora.train --format evidence --n_train 500
+```
+
+The defaults are the settings we use:
+- LoRA r = 16, alpha = 32, dropout 0.05 on q/k/v/o;
+- learning rate 2e-4 with cosine schedule;
+- 3 epochs, effective batch 16 (micro-batch 1 × 16 accumulation steps), fp32, seed 42.
+
+The loss is on the answer tokens only. After each epoch the model generates on validation, and the adapter with the best validation macro-F1 is kept. A full run on 735 pairs takes about 13 minutes on an M3 Max.
+
+**Final evaluation on test**, once at the end. The `--final` flag guards against using test by accident:
+
+```bash
+uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence --adapter outputs/adapters/evidence_nall_s42 --split test --final
+```
+
+**Outputs:**
+- `outputs/runs/<name>/`: predictions, metrics, `train_log.jsonl` and `run_info.json` (all settings, git commit, device, package versions, time, memory). Committed.
+- `outputs/adapters/<name>/`: trained adapters. Not committed; the final ones go on the Hugging Face Hub.
+
 ## Repository layout
 
-- `src/scifact_lora/`: shared code (`data.py`: loading, pairs, splits)
-- `scripts/`: command-line entry points
+- `src/scifact_lora/`
+	- `data.py`: loading, pairs, splits
+	- `prompts.py`: prompts, targets, JSON parsing
+	- `modeling.py`: model loading, generation, verdict scoring
+	- `train.py`: LoRA fine-tuning
+	- `predict.py`: predictions for a split
+	- `evaluate.py`: metrics and bootstrap confidence intervals
+- `scripts/make_splits.py`: writes `data/splits/`
+- `tests/`: unit tests
 - `01_data_exploration.ipynb`: the training data, the grouped split and baselines on validation
+
+## Results so far (validation, 184 pairs)
+
+| System | Macro-F1 | Accuracy | Valid JSON | Note |
+|---|---|---|---|---|
+| Majority class (SUPPORTS) | 0.19 | 0.40 | | |
+| Claim only (TF-IDF + logistic regression) | 0.48 | 0.49 | | never sees the abstract |
+| Base model, A's prompt, generated | 0.19 | 0.40 | 99% | answers SUPPORTS to 99% of pairs |
+| Base model, verdict scored | 0.19 | 0.40 | 100% | SUPPORTS for every pair |
+| Base model, B's prompt, generated | 0.18 | 0.32 | 82% | evidence F1 0.23 |
 
 ## Working on the code
 

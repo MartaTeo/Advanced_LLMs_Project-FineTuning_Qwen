@@ -7,6 +7,7 @@ __pycache__/
 # Training outputs kept local (final adapters go on the Hugging Face Hub)
 outputs/adapters/
 outputs/checkpoints/
+outputs/smoke/
 
 # OS and editors
 .DS_Store
