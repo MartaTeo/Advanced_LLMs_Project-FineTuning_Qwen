@@ -17,21 +17,6 @@ Reads the prepared data and shows label proportions, repeated abstracts, similar
 
 The tokenizer revision is pinned. The supplied `tokenizer` folder contains only tokenizer/configuration files, not model weights. PyTorch is not required for these two notebooks; a Transformers advisory about missing PyTorch is harmless here.
 
-## Run locally
-
-Extract the package, keep its folders together, and open the notebooks using that folder as the working directory. Opening them in a `notebooks` subfolder of a repository also works: the settings detect that folder name and use its parent.
-
-Use your existing project environment if it already has the required libraries. For an independent environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m ipykernel install --user --name scifact-data --display-name "SciFact data"
-```
-
-Open the files in VS Code/Jupyter and choose the **SciFact data** kernel. Run all cells in 01, then all cells in 02. Dependencies are pinned to the versions used for verification with Python 3.12. To launch a browser notebook interface, install JupyterLab separately or use VS Code's notebook support.
-
 ## Data and scope
 
 - Raw data: official [SciFact release](https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz). Only `corpus.jsonl` and `claims_train.jsonl` are included/used here. Original text remains unchanged.
@@ -48,9 +33,3 @@ Retain source attribution and applicable licenses: see [SciFact license informat
 Both notebooks were executed top-to-bottom on the supplied data. Preparation produced 919 pairs from 809 claims, preserving the existing 735/184 train/validation split. The saved ID/text/evidence checks passed. The wording-similarity check is a heuristic review aid, not a proof that every near-duplicate has been found.
 
 Complete training examples range up to 1,666 tokens for the current prompts, targets and pinned tokenizer. No working train/validation example exceeds the selected 2,048-token limit. This says nothing about uninspected final-test inputs or future prompt changes. A length that fits the limit does not by itself establish the hardware's memory requirements.
-
-## Next
-
-Review the examples, agree on evidence scoring, then connect the saved training sample to the model-training notebook. The report should distinguish unique claims from pairs and individual rationale sets from their union.
-
-Drafted with AI assistance for the group's review. No authorship or experiment results should be attributed to group members without their review.
