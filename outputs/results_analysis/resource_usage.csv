@@ -1,0 +1,3 @@
+run,train_seconds,validation_seconds,total_run_seconds,recorded_tensor_GB,recorded_reserved_GB,device
+A: verdict only,218.7,89.0,309.1,1.91,14.2,mps
+B: evidence first,240.5,125.0,366.4,1.91,14.18,mps

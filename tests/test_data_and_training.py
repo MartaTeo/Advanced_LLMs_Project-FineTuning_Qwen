@@ -61,3 +61,44 @@ def test_accumulation_matches_mean_loss_updates(count, window):
         reference_optimiser.step()
         reference_optimiser.zero_grad()
     assert accumulated.item() == pytest.approx(reference.item(), rel=1e-6)
+
+
+def test_recorded_sample_stays_fixed_when_training_seed_changes(tmp_path, monkeypatch):
+    """The saved provenance must describe the actual fixed sample, before any model loads."""
+    import hashlib
+    import json
+    import sys
+    import scifact_lora.train as training
+
+    original_root = training.REPO_ROOT
+    split_folder = tmp_path / "data" / "splits"
+    split_folder.mkdir(parents=True)
+    split_bytes = (original_root / "data/splits/train.csv").read_bytes()
+    (split_folder / "train.csv").write_bytes(split_bytes)
+    monkeypatch.setattr(training, "REPO_ROOT", tmp_path)
+
+    def stop_before_model_load(*args, **kwargs):
+        raise RuntimeError("Stopped before model loading")
+
+    monkeypatch.setattr(training.AutoModelForCausalLM, "from_pretrained", stop_before_model_load)
+    saved_samples = []
+    for training_seed in [42, 43]:
+        name = f"provenance_seed_{training_seed}"
+        monkeypatch.setattr(sys, "argv", [
+            "train", "--format", "verdict", "--n_train", "2",
+            "--sample_seed", "42", "--seed", str(training_seed),
+            "--device", "cpu", "--name", name,
+        ])
+        with pytest.raises(RuntimeError, match="Stopped before model loading"):
+            training.main()
+        sample = json.loads((tmp_path / "outputs/runs" / name / "train_sample.json").read_text())
+        saved_samples.append(sample)
+
+    assert saved_samples[0] == saved_samples[1]
+    expected_pairs = training.training_subset(load_split("train"), 2, 42)
+    expected_ids = [{"claim_id": pair["claim_id"], "doc_id": pair["doc_id"]} for pair in expected_pairs]
+    assert saved_samples[0]["pairs"] == expected_ids
+    assert saved_samples[0]["sample_seed"] == 42
+    assert saved_samples[0]["train_split_sha256"] == hashlib.sha256(split_bytes).hexdigest()
+    expected_hash = hashlib.sha256(json.dumps(expected_ids, sort_keys=True).encode("utf-8")).hexdigest()
+    assert saved_samples[0]["ordered_pairs_sha256"] == expected_hash

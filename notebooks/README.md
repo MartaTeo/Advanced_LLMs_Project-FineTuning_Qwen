@@ -1,7 +1,7 @@
-# SciFact: prepare the data, then explore it
+# SciFact: preparation, exploration and model results
 
-Start with **01_data_preparation.ipynb**, then open **02_data_exploration.ipynb**.
-Both notebooks use short steps, explanations before code, and explicit intermediate variables. The second code cell in each notebook contains the settings.
+Start with **01_data_preparation.ipynb**, then **02_data_exploration.ipynb**, followed by **03_model_results_analysis.ipynb**.
+All three notebooks use short steps, explanations before code, and explicit intermediate variables. The second code cell in each notebook contains the settings.
 
 ## 01 — Data preparation
 
@@ -24,7 +24,7 @@ The tokenizer revision is pinned. The supplied `tokenizer` folder contains only 
 - Labels and evidence conventions: [SciFact documentation](https://github.com/allenai/scifact/blob/master/doc/data.md).
 - Tokenizer: [Qwen/Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B), revision `060db6499f32faf8b98477b0a26969ef7d8b9987`.
 - Sentence IDs start at zero. Evidence targets use the union of annotated evidence sentences, matching the reviewed implementation; all alternative evidence sets are also kept.
-- Final-evaluation claims are not opened or included. There is no model training, no change to the original project implementation, and no GitHub upload.
+- These notebooks do not open the final-evaluation claims or start model training. They read the shared repository files.
 
 Retain source attribution and applicable licenses: see [SciFact license information](https://github.com/allenai/scifact/blob/master/LICENSE.md) and the [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-0.5B). Corpus abstracts retain their source rights; do not assume one model license covers the data.
 
@@ -33,3 +33,18 @@ Retain source attribution and applicable licenses: see [SciFact license informat
 Both notebooks were executed top-to-bottom on the supplied data. Preparation produced 919 pairs from 809 claims, preserving the existing 735/184 train/validation split. The saved ID/text/evidence checks passed. The wording-similarity check is a heuristic review aid, not a proof that every near-duplicate has been found.
 
 Complete training examples range up to 1,666 tokens for the current prompts, targets and pinned tokenizer. No working train/validation example exceeds the selected 2,048-token limit. This says nothing about uninspected final-test inputs or future prompt changes. A length that fits the limit does not by itself establish the hardware's memory requirements.
+
+
+## 03 — Model results analysis
+
+Reads the five saved pilot runs from `outputs/runs`, checks all 184 validation pairs and recalculates the reported scores. It includes six Altair charts, output-format checks, evidence checks, paired uncertainty estimates and a fixed 16-pair review with source sentences. It uses the shared `src/scifact_lora` evaluation code; `results_snapshot.json` verifies the original source files. No model weights are required.
+
+The saved pilot predates the partial-accumulation correction. It is not a new experiment with the corrected code. See [the findings](../docs/analysis/pilot_findings.md) and [the next experiment commands](../docs/experiments/README.md).
+
+To rerun Notebook 03 from the repository root with its chart and notebook libraries:
+
+```bash
+uv run --with-requirements notebooks/requirements.txt --with jupyterlab jupyter lab notebooks/03_model_results_analysis.ipynb
+```
+
+Open the notebook and run all cells. The settings accept the repository root or `notebooks` as the working directory. Analysis tables and sharp SVG / high-resolution PNG / HTML charts are written to `outputs/results_analysis`. The six graphs and tables are also saved inside the notebook for reading on GitHub.

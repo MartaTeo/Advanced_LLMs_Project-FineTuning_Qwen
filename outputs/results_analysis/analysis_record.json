@@ -1,0 +1,44 @@
+{
+  "source_repository": "MartaTeo/Advanced_LLMs_Project-FineTuning_Qwen",
+  "snapshot_commit": "c57bfca4bcef052018f8879d21d9bb0c74d29418",
+  "selected_runs": [
+    "base_verdict_generate",
+    "base_verdict_score",
+    "base_evidence_generate",
+    "verdict_n250_s42",
+    "evidence_n250_s42"
+  ],
+  "evaluation_partition": "validation",
+  "bootstrap_resamples": 1000,
+  "bootstrap_seed": 42,
+  "confidence_level": 0.95,
+  "source_sha256": {
+    "outputs/runs/base_verdict_generate/val_predictions.jsonl": "33257b1c4e75db1e6e4eae9ad25fabe62a0af1a830f03dc62f287d3a22657f20",
+    "outputs/runs/base_verdict_generate/val_metrics.json": "0cebd4859e2ce2d587cd301a2ffc40dee3b98d1973d0a54b646100764259ceee",
+    "outputs/runs/base_verdict_score/val_predictions.jsonl": "3515f29c3abf87e5a0962de133ee0e07acceeab899d7682bbc0dff507216e274",
+    "outputs/runs/base_verdict_score/val_metrics.json": "694e9e43f3d81c4faaa4fe9a99e8cc6475c60bf5910f2ac6247332c18cac1274",
+    "outputs/runs/base_evidence_generate/val_predictions.jsonl": "3fb905d0c33ff21d8c98793b049a554d99c7e38d0fe94ee6deb5d27a65232d9c",
+    "outputs/runs/base_evidence_generate/val_metrics.json": "0bb8363feafa5847942487f68e9b63eb6a40b018066564d28d01888de8b0efb8",
+    "outputs/runs/verdict_n250_s42/val_predictions.jsonl": "f8e6170dcf20a2a577bc87d9ed3b488f0db11b65da4350645f7bfca7503a2940",
+    "outputs/runs/verdict_n250_s42/val_metrics.json": "845f9f29826c16fa0f43a1cb7d71031919c9d73cb7986e6aa6219dffce20c87e",
+    "outputs/runs/verdict_n250_s42/run_info.json": "235cd41709f0ec8a9b0469fb03eb034471ec13781d8277bc7596d5c0a420afcb",
+    "outputs/runs/evidence_n250_s42/val_predictions.jsonl": "496f1176995d5d50794c52fedbf607e228410608c31607183a7b450c63ae63bc",
+    "outputs/runs/evidence_n250_s42/val_metrics.json": "a547a10195a3e1477d458fa558746364300694d429d32b4082b2b4270884233a",
+    "outputs/runs/evidence_n250_s42/run_info.json": "688891e2fb1760bfcbd41560925953ad3c90bb4d4ed0f84a4c1cef6b189960e9",
+    "docs/analysis/pilot_review_notes.csv": "be311bde4381a49f7e4d3acc7e17482c17ef4b97b03b06dcdffbd566b4389995",
+    "src/scifact_lora/evaluate.py": "66641b02d4abebcd06209d0e68c7b63913ef801ac75451735c0350db1f57fe4a",
+    "src/scifact_lora/data.py": "1b0ad080d3b2b5e8f3ecff5710730d964caa0b4183b83250da76a23c63a5755b",
+    "data/splits/val.csv": "0854aef34a0eb176d87e5b75b466a0e33a284dc17660da07fae595902c79ca53",
+    "data/claims_train.jsonl": "f4c8fa82d8bd0653a9cc8d61a6ea48c25eacea64e90af5dbf390ebb1b74372f0",
+    "data/corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "altair": "6.3.0",
+    "vl-convert-python": "1.9.0.post1"
+  },
+  "models_retrained": false,
+  "final_evaluation_claims_opened": false
+}

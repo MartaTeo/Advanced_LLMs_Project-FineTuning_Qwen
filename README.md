@@ -54,15 +54,17 @@ flowchart TD
     class J,K,L,M,N remaining
 ```
 
-**Status key:** blue = prepared in the reviewed development branch; yellow = implemented or initially run, with checks and confirmation still needed; grey = remaining work or completion not yet established. These colours are a progress snapshot, not a claim that the experiment has been independently reproduced.
+**Status key:** blue = prepared on main; yellow = implemented or initially run, with checks and confirmation still needed; grey = remaining work or completion not yet established. These colours are a progress snapshot, not a claim that the experiment has been independently reproduced.
 
 ## Where the project stands
 
 The implementation includes grouped splits, training and prediction scripts, evaluation code, and saved 250-pair pilot results. These are validation results; larger runs and final evaluation remain to be completed.
 
-This README combines the project workflow with the implementation's setup and run instructions. While pull request #1 remains open, use `setup/uv-environment` for the training commands below. Once it is merged, those commands will also be available on `main`.
+The training implementation and the three notebooks are now on `main`. The notebooks use the shared project folders rather than copies of the training code or result files.
 
-Notebooks 01 and 02 are in `notebooks/` on `main`. Notebook 03 has been prepared and executed locally against the saved pilot predictions; it still needs to be uploaded. It analyses existing outputs without retraining or opening the reserved final test.
+- [Notebook 03: model results analysis](notebooks/03_model_results_analysis.ipynb) checks the saved pilot scores and reviews 16 illustrative mistakes.
+- [Pilot findings](docs/analysis/pilot_findings.md) explains the class trade-off and evidence errors.
+- [Next experiment commands](docs/experiments/README.md) prepares matching corrected 250/500/735-pair runs. The larger runs have not been started.
 
 ## Understanding each block
 
@@ -282,7 +284,7 @@ uv run python -m scifact_lora.predict --name base_verdict_score --format verdict
 uv run python -m scifact_lora.predict --name base_evidence_generate --format evidence
 ```
 
-**LoRA fine-tuning**: `--format verdict` is approach A and `--format evidence` is approach B. `--n_train` takes the first N pairs of a seeded shuffle, so smaller training sets are contained in larger ones.
+**LoRA fine-tuning**: `--format verdict` is approach A and `--format evidence` is approach B. `--n_train` takes the first N pairs of a seeded shuffle, so smaller training sets are contained in larger ones. Set `--sample_seed 42` to hold sample membership fixed while varying `--seed` for training; omitting it preserves the original behaviour. New runs save the sampled IDs and checksum in `train_sample.json`. Set `--device cpu` when CPU execution is needed; the default is automatic device selection.
 
 ```bash
 uv run python -m scifact_lora.train --format evidence --n_train 500
@@ -319,7 +321,7 @@ uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence
 - `01_data_exploration.ipynb`: Serge's exploration and validation baselines
 - `notebooks/01_data_preparation.ipynb`: step-by-step preparation and checks
 - `notebooks/02_data_exploration.ipynb`: data exploration with Altair charts
-- Notebook 03 (local, pending upload): comparison of saved pilot results, errors and evidence selection
+- `notebooks/03_model_results_analysis.ipynb`: comparison of saved pilot results, errors and evidence selection
 
 ## Training correction after the pilot
 

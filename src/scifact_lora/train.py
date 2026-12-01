@@ -15,6 +15,7 @@ Writes:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -53,7 +54,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max_length", type=int, default=2048)
     parser.add_argument("--precision", default="fp32", choices=list(DTYPES))
     parser.add_argument("--gradient_checkpointing", action="store_true", help="less memory, about 35%% slower")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=42, help="model initialisation, dropout and training order")
+    parser.add_argument("--sample_seed", type=int, default=None, help="training sample shuffle; defaults to --seed for compatibility")
+    parser.add_argument("--device", default="auto", choices=["auto", "cpu", "mps", "cuda"])
     parser.add_argument("--val_limit", type=int, default=None, help="only the first N validation pairs")
     parser.add_argument("--eval_batch_size", type=int, default=8)
     parser.add_argument("--name", default=None, help="default: <format>_n<n_train>_s<seed>")
@@ -140,10 +143,20 @@ def main() -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
 
     set_seed(args.seed)
-    device = get_device()
+    device = get_device() if args.device == "auto" else torch.device(args.device)
     tokenizer = load_tokenizer()
 
-    train_pairs = training_subset(load_split("train"), args.n_train, args.seed)
+    sample_seed = args.seed if args.sample_seed is None else args.sample_seed
+    train_pairs = training_subset(load_split("train"), args.n_train, sample_seed)
+    sample_ids = [{"claim_id": pair["claim_id"], "doc_id": pair["doc_id"]} for pair in train_pairs]
+    sample_hash = hashlib.sha256(json.dumps(sample_ids, sort_keys=True).encode("utf-8")).hexdigest()
+    sample_record = {
+        "sample_seed": sample_seed,
+        "pairs": sample_ids,
+        "ordered_pairs_sha256": sample_hash,
+        "train_split_sha256": hashlib.sha256((REPO_ROOT / "data/splits/train.csv").read_bytes()).hexdigest(),
+    }
+    (run_dir / "train_sample.json").write_text(json.dumps(sample_record, indent=2) + "\n")
     val_pairs = load_split("val")[: args.val_limit]
     examples = [encode_example(tokenizer, p, args.format) for p in train_pairs]
     too_long = sum(len(e["input_ids"]) > args.max_length for e in examples)
@@ -234,6 +247,9 @@ def main() -> None:
         "model": MODEL_NAME,
         "config": vars(args),
         "n_train_pairs": len(examples),
+        "training_sample_seed": sample_seed,
+        "training_sample_sha256": sample_hash,
+        "training_sample_file": "train_sample.json",
         "n_val_pairs": len(val_pairs),
         "trainable_parameters": trainable,
         "total_parameters": total,

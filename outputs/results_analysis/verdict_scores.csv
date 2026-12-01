@@ -1,0 +1,6 @@
+run,run_name,macro_f1,accuracy,parser_validity
+Original: verdict,base_verdict_generate,0.19195849546044097,0.40217391304347827,0.9945652173913043
+Original: scored verdict,base_verdict_score,0.19121447028423774,0.40217391304347827,1.0
+Original: evidence first,base_evidence_generate,0.1787878787878788,0.32065217391304346,0.8152173913043478
+A: verdict only,verdict_n250_s42,0.44795546183517104,0.45652173913043476,1.0
+B: evidence first,evidence_n250_s42,0.42041821384336214,0.46195652173913043,1.0
