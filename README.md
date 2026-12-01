@@ -321,6 +321,10 @@ uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence
 - `notebooks/02_data_exploration.ipynb`: data exploration with Altair charts
 - Notebook 03 (local, pending upload): comparison of saved pilot results, errors and evidence selection
 
+## Training correction after the pilot
+
+The review corrected gradient accumulation for a final partial window: its loss is now divided by the actual number of micro-batches in that update. Previously it was always divided by 16, reducing the last update when a training size was not divisible by 16. The saved 250-pair pilot predictions and their scores are unchanged and come from the earlier implementation. New runs must record the corrected code commit; rerun the 250-pair comparison alongside larger training sizes before drawing conclusions about training-size effects.
+
 ## Results so far (validation, 184 pairs)
 
 | System | Macro-F1 | Accuracy | Parser-valid output | Note |

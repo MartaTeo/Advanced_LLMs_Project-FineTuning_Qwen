@@ -110,6 +110,16 @@ def target_loss(model, batch: dict[str, torch.Tensor]) -> torch.Tensor:
     )
 
 
+def accumulation_divisor(batch_index: int, total_batches: int, grad_accum: int) -> int:
+    """Average over the actual micro-batches in this optimiser step.
+
+    The final window can contain fewer than grad_accum micro-batches.
+    Dividing that window by grad_accum would shrink its gradient.
+    """
+    window_start = (batch_index // grad_accum) * grad_accum
+    return min(grad_accum, total_batches - window_start)
+
+
 def cosine_with_warmup(optimizer, warmup_steps: int, total_steps: int):
     def factor(step: int) -> float:
         if step < warmup_steps:
@@ -178,7 +188,8 @@ def main() -> None:
         for b, batch_idx in enumerate(batches):
             batch = {k: v.to(device) for k, v in collate([examples[i] for i in batch_idx], tokenizer.pad_token_id).items()}
             loss = target_loss(model, batch)
-            (loss / args.grad_accum).backward()
+            divisor = accumulation_divisor(b, len(batches), args.grad_accum)
+            (loss / divisor).backward()
             memory.sample()
             running.append(loss.item())
             if (b + 1) % args.grad_accum == 0 or b + 1 == len(batches):

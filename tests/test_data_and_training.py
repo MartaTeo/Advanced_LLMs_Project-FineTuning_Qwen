@@ -5,7 +5,7 @@ from transformers import AutoModelForCausalLM
 from scifact_lora.data import load_split
 from scifact_lora.modeling import MODEL_NAME, load_tokenizer
 from scifact_lora.prompts import build_target
-from scifact_lora.train import IGNORE, collate, encode_example, target_loss, training_subset
+from scifact_lora.train import accumulation_divisor, IGNORE, collate, encode_example, target_loss, training_subset
 
 
 def test_train_and_val_share_no_claim_or_abstract():
@@ -39,3 +39,25 @@ def test_target_loss_matches_library_loss():
     model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, dtype=torch.float32).eval()
     with torch.no_grad():
         assert target_loss(model, batch).item() == pytest.approx(model(**batch).loss.item(), rel=1e-4)
+
+
+@pytest.mark.parametrize("count, window", [(7, 3), (6, 3), (2, 16)])
+def test_accumulation_matches_mean_loss_updates(count, window):
+    """Uneven final windows must give the same updates as their mean loss."""
+    accumulated = torch.tensor(0.5, requires_grad=True)
+    reference = accumulated.detach().clone().requires_grad_()
+    optimiser = torch.optim.SGD([accumulated], lr=0.01)
+    reference_optimiser = torch.optim.SGD([reference], lr=0.01)
+    inputs = torch.arange(1, count + 1, dtype=torch.float32)
+    for index, value in enumerate(inputs):
+        loss = (accumulated * value - 1).square()
+        (loss / accumulation_divisor(index, count, window)).backward()
+        if (index + 1) % window == 0 or index + 1 == count:
+            optimiser.step()
+            optimiser.zero_grad()
+    for start in range(0, count, window):
+        loss = (reference * inputs[start:start + window] - 1).square().mean()
+        loss.backward()
+        reference_optimiser.step()
+        reference_optimiser.zero_grad()
+    assert accumulated.item() == pytest.approx(reference.item(), rel=1e-6)
