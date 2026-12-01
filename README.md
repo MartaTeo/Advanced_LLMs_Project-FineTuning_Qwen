@@ -58,11 +58,11 @@ flowchart TD
 
 ## Where the project stands
 
-As of **30 November 2026**, the reviewed [`setup/uv-environment` branch](https://github.com/MartaTeo/Advanced_LLMs_Project-FineTuning_Qwen/tree/setup/uv-environment) contains data preparation, grouped splits, exploration, model training, prediction and evaluation code, and preliminary validation results from 250-example fine-tuning runs.
+The implementation includes grouped splits, training and prediction scripts, evaluation code, and saved 250-pair pilot results. These are validation results; larger runs and final evaluation remain to be completed.
 
-**This README describes the whole project. Publishing it on `main` does not merge the implementation from the development branch.** Use that branch's setup instructions to run its code until it is merged. A recorded result or existing script is not by itself proof that every methodological check is complete.
+This README combines the project workflow with the implementation's setup and run instructions. While pull request #1 remains open, use `setup/uv-environment` for the training commands below. Once it is merged, those commands will also be available on `main`.
 
-Our next milestone is to check the evaluation, examine model mistakes, and repeat the comparison before final testing.
+Notebooks 01 and 02 are in `notebooks/` on `main`. Notebook 03 has been prepared and executed locally against the saved pilot predictions; it still needs to be uploaded. It analyses existing outputs without retraining or opening the reserved final test.
 
 ## Understanding each block
 
@@ -98,7 +98,7 @@ The diagram places exploration before splitting for readability. In practice, ex
 
 Related claims can share an abstract. The reviewed implementation keeps connected groups of claims and abstracts together when dividing training from validation. This prevents a close relative of a validation example from appearing in training through the same abstract.
 
-The recorded internal split contains 735 training pairs and 184 validation pairs. Training runs initially use 200–500 examples from the training partition, rather than necessarily using all 735. The final-test manifest contains 339 pairs. Pair counts differ from unique-claim counts; both should be reported.
+The recorded internal split contains 735 training pairs and 184 validation pairs. The completed pilot uses 250 training pairs. The planned training sizes are 250, 500 and all 735 pairs. The final-test manifest contains 339 pairs. Pair counts differ from unique-claim counts; both should be reported.
 
 **What this produces:** saved, shared example IDs. Every model uses the same validation and final-test examples.
 
@@ -118,7 +118,7 @@ We evaluate `Qwen/Qwen2.5-0.5B` without changing its weights. This establishes w
 
 ### 6B. Fine-tune for verdicts only
 
-We use LoRA or QLoRA to adapt the same starting model to generate a verdict:
+We use LoRA to adapt the same starting model to generate a verdict:
 
 ```json
 {"verdict": "REFUTES"}
@@ -211,3 +211,144 @@ Writing can begin before experiments finish, but findings must come from complet
 - [Official ACL style files](https://github.com/acl-org/acl-style-files)
 
 This workflow documentation was drafted with AI assistance and should be reviewed and updated by the group as the project progresses.
+
+---
+
+## Setup
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then from the repo root:
+
+```bash
+uv sync
+```
+
+This creates `.venv` with Python 3.12 and the exact package versions in `uv.lock`. The same lockfile works on macOS (Apple GPU through MPS) and on Linux with an NVIDIA GPU.
+
+Run everything through `uv run`, which keeps the environment in sync with the lockfile:
+
+```bash
+uv run python scripts/make_splits.py
+```
+
+For notebooks, use `.venv` as the kernel. VS Code finds it automatically; for Jupyter Lab:
+
+```bash
+uv run --with jupyter jupyter lab
+```
+
+## Data and splits
+
+- `data/`: the SciFact release (`corpus.jsonl`, `claims_*.jsonl`), from the official download linked in the [SciFact repository](https://github.com/allenai/scifact). `data/cross_validation/` is part of that release but unused, because its folds mix the dev claims into training.
+- One example is a (claim, cited abstract) pair. A cited abstract without annotated rationales is NOT_ENOUGH_INFO.
+- `data/splits/` fixes the split as `(claim_id, doc_id)` lists. Load it with `scifact_lora.data.load_split("train" | "val" | "test")`.
+
+| Split | Source | Pairs | SUPPORTS | REFUTES | NOT_ENOUGH_INFO |
+|---|---|---|---|---|---|
+| train | `claims_train.jsonl` | 735 | 296 | 155 | 284 |
+| val | `claims_train.jsonl` | 184 | 74 | 39 | 71 |
+| test | `claims_dev.jsonl` | 339 | held out | held out | held out |
+
+- **Grouped split:** a claim and its negation often share an abstract, so train and val are split by connected groups of claims and abstracts. No claim or abstract appears in both.
+- **Test set:** `claims_test.jsonl` has no public labels, so the official dev claims are our test set. Nothing looks at them (inputs, labels or scores) until the final evaluation, which scores every system once.
+
+## Running the experiments
+
+Every command picks the device itself: CUDA, then Apple MPS, then CPU.
+
+**Check the pipeline** (any machine, under a minute on an M3 Max):
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run python -m scifact_lora.train --format evidence --smoke
+```
+
+**Base model on validation**, in three modes:
+- generating approach A's JSON;
+- choosing the verdict whose complete answer has the highest log-probability;
+- generating approach B's JSON.
+
+```bash
+uv run python -m scifact_lora.predict --name base_verdict_generate --format verdict
+```
+
+```bash
+uv run python -m scifact_lora.predict --name base_verdict_score --format verdict --mode score
+```
+
+```bash
+uv run python -m scifact_lora.predict --name base_evidence_generate --format evidence
+```
+
+**LoRA fine-tuning**: `--format verdict` is approach A and `--format evidence` is approach B. `--n_train` takes the first N pairs of a seeded shuffle, so smaller training sets are contained in larger ones.
+
+```bash
+uv run python -m scifact_lora.train --format evidence --n_train 500
+```
+
+The defaults are the settings we use:
+- LoRA r = 16, alpha = 32, dropout 0.05 on q/k/v/o;
+- learning rate 2e-4 with cosine schedule;
+- 3 epochs, effective batch 16 (micro-batch 1 × 16 accumulation steps), fp32, seed 42.
+
+The loss is on the answer tokens only. After each epoch the model generates on validation, and the adapter with the best validation macro-F1 is kept. A full run on 735 pairs takes about 13 minutes on an M3 Max.
+
+**Final evaluation on test**, once at the end. The `--final` flag guards against using test by accident:
+
+```bash
+uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence --adapter outputs/adapters/evidence_nall_s42 --split test --final
+```
+
+**Outputs:**
+- `outputs/runs/<name>/`: predictions, metrics, `train_log.jsonl` and `run_info.json` (all settings, git commit, device, package versions, time, memory). Committed.
+- `outputs/adapters/<name>/`: trained adapters. Not committed; the final ones go on the Hugging Face Hub.
+
+## Repository layout
+
+- `src/scifact_lora/`
+	- `data.py`: loading, pairs, splits
+	- `prompts.py`: prompts, targets, JSON parsing
+	- `modeling.py`: model loading, generation, verdict scoring
+	- `train.py`: LoRA fine-tuning
+	- `predict.py`: predictions for a split
+	- `evaluate.py`: metrics and bootstrap confidence intervals
+- `scripts/make_splits.py`: writes `data/splits/`
+- `tests/`: unit tests
+- `01_data_exploration.ipynb`: Serge's exploration and validation baselines
+- `notebooks/01_data_preparation.ipynb`: step-by-step preparation and checks
+- `notebooks/02_data_exploration.ipynb`: data exploration with Altair charts
+- Notebook 03 (local, pending upload): comparison of saved pilot results, errors and evidence selection
+
+## Training correction after the pilot
+
+The review corrected gradient accumulation for a final partial window: its loss is now divided by the actual number of micro-batches in that update. Previously it was always divided by 16, reducing the last update when a training size was not divisible by 16. The saved 250-pair pilot predictions and their scores are unchanged and come from the earlier implementation. New runs must record the corrected code commit; rerun the 250-pair comparison alongside larger training sizes before drawing conclusions about training-size effects.
+
+## Results so far (validation, 184 pairs)
+
+| System | Macro-F1 | Accuracy | Parser-valid output | Note |
+|---|---|---|---|---|
+| Majority class (SUPPORTS) | 0.19 | 0.40 | | |
+| Claim only (TF-IDF + logistic regression) | 0.48 | 0.49 | | never sees the abstract |
+| Base model, A's prompt, generated | 0.19 | 0.40 | 99% | answers SUPPORTS to 99% of pairs |
+| Base model, verdict scored | 0.19 | 0.40 | N/A | ranks candidate answers; does not generate JSON |
+| Base model, B's prompt, generated | 0.18 | 0.32 | 82% | evidence F1 0.23 |
+| A, verdict only, 250 pairs | 0.45 | 0.46 | 100% | best epoch 3 |
+| B, evidence then verdict, 250 pairs | 0.42 | 0.46 | 100% | best epoch 2; evidence F1 0.29 |
+
+The pilot uses one training seed. The paired claim-bootstrap comparison calculated in Notebook 03 gives B minus A macro-F1 = -0.028, with a 95% interval of [-0.106, 0.054]. This interval crosses zero and does not establish a clear winner or equivalence. It measures uncertainty from validation examples, not variation across training seeds. Checkpoints were selected on this same validation set.
+
+The original parser accepts some outputs that a strict JSON/schema check would reject. Parser-valid output is therefore reported separately from the stricter checks in Notebook 03. Evidence F1 above uses the implementation's sentence-union scoring; its label-plus-rationale metric is described separately in the analysis.
+
+## Working on the code
+
+- Add packages with `uv add <package>` (or `uv add --dev <package>`), and commit `pyproject.toml` and `uv.lock` together. Don't `pip install` into the project.
+- Work on a branch and open a pull request into `main`.
+
+## Credits and licences
+
+- **SciFact**: Wadden et al. (2020), *Fact or Fiction: Verifying Scientific Claims*, EMNLP.
+	- Claims and evidence annotations (`claims_*.jsonl`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+	- Abstracts (`corpus.jsonl`): part of [S2ORC](https://github.com/allenai/s2orc), [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/).
+- **Model**: [Qwen/Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B).

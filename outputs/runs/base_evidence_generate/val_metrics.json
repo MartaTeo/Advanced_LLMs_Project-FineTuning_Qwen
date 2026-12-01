@@ -1,0 +1,71 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 184,
+      "accuracy": 0.32065217391304346,
+      "macro_f1": 0.1787878787878788,
+      "f1_per_class": {
+        "SUPPORTS": 0.5363636363636364,
+        "REFUTES": 0.0,
+        "NOT_ENOUGH_INFO": 0.0
+      },
+      "valid_rate": 0.8152173913043478,
+      "predicted_share": {
+        "SUPPORTS": 0.7934782608695652,
+        "REFUTES": 0.021739130434782608,
+        "NOT_ENOUGH_INFO": 0.0,
+        "INVALID": 0.18478260869565216
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 59,
+          "REFUTES": 2,
+          "NOT_ENOUGH_INFO": 0,
+          "INVALID": 13
+        },
+        "REFUTES": {
+          "SUPPORTS": 27,
+          "REFUTES": 0,
+          "NOT_ENOUGH_INFO": 0,
+          "INVALID": 12
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 60,
+          "REFUTES": 2,
+          "NOT_ENOUGH_INFO": 0,
+          "INVALID": 9
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.13720316622691292,
+      "sentence_recall": 0.7188940092165899,
+      "sentence_f1": 0.23042836041358936,
+      "label_and_rationale_accuracy": 0.1504424778761062
+    }
+  },
+  "args": {
+    "name": "base_evidence_generate",
+    "format": "evidence",
+    "mode": "generate",
+    "split": "val",
+    "final": false,
+    "adapter": null,
+    "limit": null,
+    "batch_size": 8,
+    "precision": "fp32",
+    "out_root": "outputs/runs"
+  },
+  "inference_seconds": 79.3,
+  "environment": {
+    "git_commit": "674cc995878429cea4d0679e18014abe563fe5d8",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}
