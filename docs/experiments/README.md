@@ -1,6 +1,6 @@
 # Prepare and run the next comparison
 
-Run these commands from the repository root. They use the corrected training loop on `main`. The original pilot files remain in place.
+Run these commands from the repository root. They use the corrected training loop on `main`. The original pilot files remain in place. Training uses `Qwen/Qwen2.5-0.5B-Instruct` with chat-formatted prompts; runs made before that switch used the base model and are not comparable.
 
 ## Get the environment
 

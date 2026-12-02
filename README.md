@@ -114,7 +114,7 @@ We also test the output checker: does it reject surrounding prose when JSON-only
 
 ### 6A. Run original Qwen
 
-We evaluate `Qwen/Qwen2.5-0.5B` without changing its weights. This establishes what the starting model can already do. The development branch also includes an evidence-first prompt for the original model, helping distinguish a prompting effect from a training effect.
+We evaluate `Qwen/Qwen2.5-0.5B-Instruct` without changing its weights. This establishes what the starting model can already do. The development branch also includes an evidence-first prompt for the original model, helping distinguish a prompting effect from a training effect.
 
 **What this produces:** baseline predictions to compare with the adapted models.
 
@@ -146,7 +146,7 @@ Approaches A and B should share their training sample and comparable training se
 
 We score all model conditions on the same validation examples. Our main measure is **macro-F1**, which averages performance across the three verdict categories. We also inspect accuracy, results for each verdict, output-format reliability and evidence quality.
 
-The development branch reports an initial verdict macro-F1 of approximately 0.19 for original Qwen, 0.45 for verdict-only adaptation and 0.42 for evidence-first adaptation on validation. These are preliminary branch-reported results, not final-test findings or independently reproduced measurements.
+The 250-pair pilot, run with the base model `Qwen2.5-0.5B` before the switch to the Instruct model, gave a validation macro-F1 of about 0.19 for original Qwen, 0.45 for verdict-only adaptation and 0.42 for evidence-first adaptation. These runs are being repeated with the Instruct model.
 
 **What this produces:** a first comparison and candidate checkpoints. These results tell us which mistakes to investigate next.
 
@@ -209,7 +209,7 @@ Writing can begin before experiments finish, but findings must come from complet
 - [SciFact data documentation](https://github.com/allenai/scifact/blob/master/doc/data.md)
 - [SciFact evaluation documentation](https://github.com/allenai/scifact/blob/master/doc/evaluation.md)
 - [MultiVerS: related work and implementation](https://github.com/dwadden/multivers)
-- [Required Qwen2.5-0.5B base checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B)
+- [Qwen2.5-0.5B-Instruct checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
 - [Official ACL style files](https://github.com/acl-org/acl-style-files)
 
 This workflow documentation was drafted with AI assistance and should be reviewed and updated by the group as the project progresses.
@@ -267,21 +267,21 @@ uv run pytest
 uv run python -m scifact_lora.train --format evidence --smoke
 ```
 
-**Base model on validation**, in three modes:
+**Untuned model on validation** (zero-shot), in three modes:
 - generating approach A's JSON;
 - choosing the verdict whose complete answer has the highest log-probability;
 - generating approach B's JSON.
 
 ```bash
-uv run python -m scifact_lora.predict --name base_verdict_generate --format verdict
+uv run python -m scifact_lora.predict --name zeroshot_verdict_generate --format verdict
 ```
 
 ```bash
-uv run python -m scifact_lora.predict --name base_verdict_score --format verdict --mode score
+uv run python -m scifact_lora.predict --name zeroshot_verdict_score --format verdict --mode score
 ```
 
 ```bash
-uv run python -m scifact_lora.predict --name base_evidence_generate --format evidence
+uv run python -m scifact_lora.predict --name zeroshot_evidence_generate --format evidence
 ```
 
 **LoRA fine-tuning**: `--format verdict` is approach A and `--format evidence` is approach B. `--n_train` takes the first N pairs of a seeded shuffle, so smaller training sets are contained in larger ones. Set `--sample_seed 42` to hold sample membership fixed while varying `--seed` for training; omitting it preserves the original behaviour. New runs save the sampled IDs and checksum in `train_sample.json`. Set `--device cpu` when CPU execution is needed; the default is automatic device selection.
@@ -327,12 +327,34 @@ uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence
 
 The review corrected gradient accumulation for a final partial window: its loss is now divided by the actual number of micro-batches in that update. Previously it was always divided by 16, reducing the last update when a training size was not divisible by 16. The saved 250-pair pilot predictions and their scores are unchanged and come from the earlier implementation. New runs must record the corrected code commit; rerun the 250-pair comparison alongside larger training sizes before drawing conclusions about training-size effects.
 
+## Model: Qwen2.5-0.5B-Instruct
+
+The project brief first named the base model `Qwen/Qwen2.5-0.5B`. The lecturer corrected it to the Instruct version, because the base model isn't tuned to follow instructions. Since that correction, every run uses `Qwen/Qwen2.5-0.5B-Instruct` at a pinned revision.
+
+- **Prompt**: a chat conversation, rendered with the model's chat template. The system message states the task; the user message gives the claim, the numbered abstract and the output format. A and B differ only in the last line of the user message.
+- **Targets** end with `<|im_end|>`, the end of an assistant turn, where generation stops.
+- **Decoding** is plain greedy. The checkpoint's `generation_config.json` sets sampling and a repetition penalty of 1.1, and that penalty would apply even to greedy decoding, so `generate()` sets every option itself.
+
+The base-model runs (`outputs/runs/base_*`, `verdict_n250_s42`, `evidence_n250_s42`), Notebook 03 and the pilot findings come from before the switch. They stay as a record of why we switched.
+
 ## Results so far (validation, 184 pairs)
+
+**Untuned Instruct model** (zero-shot):
 
 | System | Macro-F1 | Accuracy | Parser-valid output | Note |
 |---|---|---|---|---|
 | Majority class (SUPPORTS) | 0.19 | 0.40 | | |
 | Claim only (TF-IDF + logistic regression) | 0.48 | 0.49 | | never sees the abstract |
+| Instruct, A's prompt, generated | 0.22 | 0.40 | 100% | answers SUPPORTS to 97% of pairs, never NOT_ENOUGH_INFO |
+| Instruct, verdict scored | 0.22 | 0.40 | N/A | same predictions as generation |
+| Instruct, B's prompt, generated | 0.12 | 0.21 | 100% | answers REFUTES to 98% of pairs; lists 8.9 sentences on average; evidence F1 0.23 |
+
+The Instruct model follows the JSON format, but it does not yet do the task, and its single answer changes with the output format. The fine-tuned A and B runs with the Instruct model are next.
+
+**Base model `Qwen2.5-0.5B`, before the switch:**
+
+| System | Macro-F1 | Accuracy | Parser-valid output | Note |
+|---|---|---|---|---|
 | Base model, A's prompt, generated | 0.19 | 0.40 | 99% | answers SUPPORTS to 99% of pairs |
 | Base model, verdict scored | 0.19 | 0.40 | N/A | ranks candidate answers; does not generate JSON |
 | Base model, B's prompt, generated | 0.18 | 0.32 | 82% | evidence F1 0.23 |
@@ -353,4 +375,4 @@ The original parser accepts some outputs that a strict JSON/schema check would r
 - **SciFact**: Wadden et al. (2020), *Fact or Fiction: Verifying Scientific Claims*, EMNLP.
 	- Claims and evidence annotations (`claims_*.jsonl`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 	- Abstracts (`corpus.jsonl`): part of [S2ORC](https://github.com/allenai/s2orc), [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/).
-- **Model**: [Qwen/Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B).
+- **Model**: [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) (Apache 2.0).

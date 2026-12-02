@@ -1,0 +1,73 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 184,
+      "accuracy": 0.21195652173913043,
+      "macro_f1": 0.12380952380952381,
+      "f1_per_class": {
+        "SUPPORTS": 0.025974025974025976,
+        "REFUTES": 0.34545454545454546,
+        "NOT_ENOUGH_INFO": 0.0
+      },
+      "valid_rate": 1.0,
+      "predicted_share": {
+        "SUPPORTS": 0.016304347826086956,
+        "REFUTES": 0.9836956521739131,
+        "NOT_ENOUGH_INFO": 0.0,
+        "INVALID": 0.0
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 1,
+          "REFUTES": 73,
+          "NOT_ENOUGH_INFO": 0,
+          "INVALID": 0
+        },
+        "REFUTES": {
+          "SUPPORTS": 1,
+          "REFUTES": 38,
+          "NOT_ENOUGH_INFO": 0,
+          "INVALID": 0
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 1,
+          "REFUTES": 70,
+          "NOT_ENOUGH_INFO": 0,
+          "INVALID": 0
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.129210042865891,
+      "sentence_recall": 0.9723502304147466,
+      "sentence_f1": 0.22810810810810808,
+      "label_and_rationale_accuracy": 0.07079646017699115
+    }
+  },
+  "args": {
+    "name": "zeroshot_evidence_generate",
+    "format": "evidence",
+    "mode": "generate",
+    "split": "val",
+    "final": false,
+    "adapter": null,
+    "limit": null,
+    "batch_size": 8,
+    "precision": "fp32",
+    "out_root": "outputs/runs"
+  },
+  "inference_seconds": 54.5,
+  "environment": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "git_commit": "d85583ae08f82c5fbdc5b253b301be34bb6e5f53",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}

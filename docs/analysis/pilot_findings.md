@@ -1,5 +1,7 @@
 # What the 250-pair pilot tells us
 
+> **Base model.** These runs used `Qwen/Qwen2.5-0.5B`, before the project switched to `Qwen/Qwen2.5-0.5B-Instruct`. The findings describe the base model and are kept as a record; the Instruct runs replace them.
+
 These findings come from the five saved validation runs, checked by Notebook 03. They describe the original pilot, before the partial-accumulation correction. No new full training run or final test has been performed for this analysis.
 
 ## A and B make different mistakes
