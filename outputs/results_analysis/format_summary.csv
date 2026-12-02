@@ -1,5 +1,0 @@
-run,saved_parser_valid,json_only,strict_schema
-Original: verdict,0.9945652173913043,0.9945652173913043,0.9945652173913043
-Original: evidence first,0.8152173913043478,0.8152173913043478,0.8152173913043478
-A: verdict only,1.0,1.0,1.0
-B: evidence first,1.0,1.0,1.0
