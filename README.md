@@ -336,8 +336,16 @@ Every run uses `Qwen/Qwen2.5-0.5B-Instruct` at a pinned revision.
 | Untuned model, A's prompt, generated | 0.22 | 0.40 | 100% | answers SUPPORTS to 97% of pairs, never NOT_ENOUGH_INFO |
 | Untuned model, verdict scored | 0.22 | 0.40 | N/A | same predictions as generation |
 | Untuned model, B's prompt, generated | 0.12 | 0.21 | 100% | answers REFUTES to 98% of pairs; lists 8.9 sentences on average; evidence F1 0.23 |
+| A, verdict only, 250 pairs | 0.50 | 0.52 | 100% | seed 42 |
+| A, verdict only, 500 pairs | 0.56 | 0.58 | 100% | seed 42 |
+| A, verdict only, 735 pairs | 0.60 ± 0.04 | 0.65 ± 0.05 | 100% | mean ± SD over seeds 42 / 43 / 44: 0.56, 0.59, 0.65 |
+| B, evidence then verdict, 250 pairs | 0.41 | 0.49 | 100% | seed 42; evidence F1 0.23 |
+| B, evidence then verdict, 500 pairs | 0.58 | 0.60 | 100% | seed 42; evidence F1 0.31 |
+| B, evidence then verdict, 735 pairs | 0.56 ± 0.04 | 0.64 ± 0.01 | 100% | seeds: 0.52, 0.58, 0.58; evidence F1 0.41–0.43 (TF-IDF top 3: 0.42) |
 
-The untuned model follows the JSON format but doesn't yet do the task: it gives one answer to almost every pair, and which answer depends on the output format.
+The untuned model follows the JSON format but doesn't do the task: it gives one answer to almost every pair, and which answer depends on the output format.
+
+After fine-tuning on all 735 pairs, A is ahead of B for each of the three seeds. A − B in macro-F1 is +0.04, +0.01 and +0.06, with paired bootstrap 95% intervals of [−0.01, 0.10], [−0.07, 0.09] and [0.01, 0.12]. The scores move as much between seeds as between A and B. Checkpoints were chosen on this validation set, so these scores are optimistic; the test set gives the final comparison.
 
 ## Working on the code
 
