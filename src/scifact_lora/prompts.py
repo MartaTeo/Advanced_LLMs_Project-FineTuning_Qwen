@@ -3,9 +3,12 @@
     "verdict"   approach A: {"verdict": "REFUTES"}
     "evidence"  approach B: {"evidence": [1, 4], "verdict": "REFUTES"}
 
-Both formats share the same prompt; only the line describing the output differs.
-The prompt ends with "Answer:\\n" and the target starts right after it, so the
-prompt and the target can be tokenised separately and concatenated.
+The model is an instruct (chat) model, so the prompt is a conversation: a system
+message with the task, and a user message with the claim, the numbered abstract and
+the output format. Both formats share the same messages; only the user message's last
+line, describing the output, differs. The prompt is rendered with the tokenizer's chat
+template and ends where the assistant's reply starts, so the prompt and the target can
+be tokenised separately and concatenated.
 """
 
 from __future__ import annotations
@@ -36,17 +39,21 @@ def _check_format(fmt: str) -> None:
         raise ValueError(f"format must be one of {FORMATS}, got {fmt!r}")
 
 
-def build_prompt(pair: dict, fmt: str) -> str:
+def build_messages(pair: dict, fmt: str) -> list[dict[str, str]]:
     _check_format(fmt)
     numbered = "\n".join(f"[{i}] {s}" for i, s in enumerate(pair["sentences"]))
-    return (
-        f"{TASK}\n\n"
+    user = (
         f"Claim: {pair['claim']}\n\n"
         f"Title: {pair['title']}\n"
         f"Abstract:\n{numbered}\n\n"
-        f"{OUTPUT_LINE[fmt]}\n"
-        "Answer:\n"
+        f"{OUTPUT_LINE[fmt]}"
     )
+    return [{"role": "system", "content": TASK}, {"role": "user", "content": user}]
+
+
+def build_prompt(tokenizer, pair: dict, fmt: str) -> str:
+    """The chat-formatted prompt, ending with the start of the assistant's reply."""
+    return tokenizer.apply_chat_template(build_messages(pair, fmt), tokenize=False, add_generation_prompt=True)
 
 
 def build_target(pair: dict, fmt: str) -> str:

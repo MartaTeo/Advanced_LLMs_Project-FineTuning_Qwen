@@ -16,7 +16,9 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from scifact_lora.data import REPO_ROOT
 
-MODEL_NAME = "Qwen/Qwen2.5-0.5B"
+MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
+# Pinned: the chat template lives in the tokenizer files, so it is part of the prompt.
+MODEL_REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
 DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}
 
 
@@ -35,17 +37,18 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)  # also seeds CUDA and MPS
 
 
-def load_tokenizer(name: str = MODEL_NAME):
-    tokenizer = AutoTokenizer.from_pretrained(name)
+def load_tokenizer(name: str = MODEL_NAME, revision: str = MODEL_REVISION):
+    """Its eos token is <|im_end|>, the end of an assistant turn, so targets end with it."""
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     return tokenizer
 
 
 def load_model(name: str = MODEL_NAME, precision: str = "fp32", device: torch.device | None = None,
-               adapter: str | None = None):
-    """The base model, optionally with a trained LoRA adapter on top, ready for inference."""
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=DTYPES[precision])
+               adapter: str | None = None, revision: str = MODEL_REVISION):
+    """The untuned model, optionally with a trained LoRA adapter on top, ready for inference."""
+    model = AutoModelForCausalLM.from_pretrained(name, revision=revision, dtype=DTYPES[precision])
     if adapter:
         from peft import PeftModel
 
@@ -81,9 +84,12 @@ def generate(model, tokenizer, prompts: list[str], max_new_tokens: int, batch_si
     for start in range(0, len(order), batch_size):
         idx = order[start:start + batch_size]
         ids, mask = _left_pad([encoded[i] for i in idx], tokenizer.pad_token_id)
+        # The Instruct checkpoint's generation_config sets sampling and repetition_penalty 1.1;
+        # the penalty would apply even to greedy decoding, so every setting is given here.
         generated = model.generate(
             input_ids=ids.to(device), attention_mask=mask.to(device),
-            max_new_tokens=max_new_tokens, do_sample=False,
+            max_new_tokens=max_new_tokens, do_sample=False, repetition_penalty=1.0,
+            temperature=None, top_p=None, top_k=None,
             pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id,
         )
         for i, row in zip(idx, generated[:, ids.shape[1]:]):
@@ -152,6 +158,8 @@ def environment_info(device: torch.device) -> dict:
             return "unknown"
 
     return {
+        "model": MODEL_NAME,
+        "model_revision": MODEL_REVISION,
         "git_commit": git("rev-parse", "HEAD"),
         "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
         "device": device.type,

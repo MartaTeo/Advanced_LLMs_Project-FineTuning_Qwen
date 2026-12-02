@@ -1,4 +1,4 @@
-"""LoRA fine-tuning of Qwen2.5-0.5B for one output format.
+"""LoRA fine-tuning of Qwen2.5-0.5B-Instruct for one output format.
 
     uv run python -m scifact_lora.train --format evidence --n_train 500
     uv run python -m scifact_lora.train --format verdict --smoke     # quick pipeline check, any machine
@@ -28,7 +28,7 @@ from transformers import AutoModelForCausalLM
 from scifact_lora.data import REPO_ROOT, load_split
 from scifact_lora.evaluate import summarise
 from scifact_lora.modeling import (
-    DTYPES, MODEL_NAME, PeakMemory, encode, environment_info, get_device, load_tokenizer, set_seed,
+    DTYPES, MODEL_NAME, MODEL_REVISION, PeakMemory, encode, environment_info, get_device, load_tokenizer, set_seed,
 )
 from scifact_lora.predict import run_inference, write_jsonl
 from scifact_lora.prompts import FORMATS, build_prompt, build_target
@@ -78,8 +78,8 @@ def training_subset(pairs: list[dict], n: int | None, seed: int) -> list[dict]:
 
 
 def encode_example(tokenizer, pair: dict, fmt: str) -> dict:
-    prompt_ids = encode(tokenizer, build_prompt(pair, fmt))
-    target_ids = encode(tokenizer, build_target(pair, fmt)) + [tokenizer.eos_token_id]
+    prompt_ids = encode(tokenizer, build_prompt(tokenizer, pair, fmt))
+    target_ids = encode(tokenizer, build_target(pair, fmt)) + [tokenizer.eos_token_id]  # <|im_end|>
     return {"input_ids": prompt_ids + target_ids, "labels": [IGNORE] * len(prompt_ids) + target_ids}
 
 
@@ -163,7 +163,7 @@ def main() -> None:
     if too_long:
         raise SystemExit(f"{too_long} training examples exceed max_length={args.max_length}")
 
-    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, dtype=DTYPES[args.precision])
+    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, revision=MODEL_REVISION, dtype=DTYPES[args.precision])
     model.config.use_cache = False
     if args.gradient_checkpointing:
         model.activation_checkpointing_enable(activation_checkpointing_kwargs={"use_reentrant": False})
@@ -245,6 +245,7 @@ def main() -> None:
     run_info = {
         "name": name,
         "model": MODEL_NAME,
+        "model_revision": MODEL_REVISION,
         "config": vars(args),
         "n_train_pairs": len(examples),
         "training_sample_seed": sample_seed,
