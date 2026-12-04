@@ -1,7 +1,0 @@
-run,measure,score
-Original: evidence first,Precision,0.13720316622691292
-Original: evidence first,Recall,0.7188940092165899
-Original: evidence first,F1,0.23042836041358936
-B: evidence first,Precision,0.2572463768115942
-B: evidence first,Recall,0.3271889400921659
-B: evidence first,F1,0.28803245436105473

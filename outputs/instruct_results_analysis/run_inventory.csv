@@ -1,0 +1,14 @@
+run_name,run,approach,format,size,seed,pairs,best_epoch,producer_commit,producer_code_dirty
+zeroshot_verdict_generate,Untuned: verdict,Untuned,verdict,0,,184,,d85583ae08f82c5fbdc5b253b301be34bb6e5f53,False
+zeroshot_verdict_score,Untuned: scored verdict,Untuned,verdict,0,,184,,d85583ae08f82c5fbdc5b253b301be34bb6e5f53,False
+zeroshot_evidence_generate,Untuned: evidence first,Untuned,evidence,0,,184,,d85583ae08f82c5fbdc5b253b301be34bb6e5f53,False
+v1_verdict_n250_s42_sample42,A | 250 pairs | seed 42,A: verdict only,verdict,250,42.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_verdict_n500_s42_sample42,A | 500 pairs | seed 42,A: verdict only,verdict,500,42.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_verdict_n735_s42_sample42,A | 735 pairs | seed 42,A: verdict only,verdict,735,42.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_verdict_n735_s43_sample42,A | 735 pairs | seed 43,A: verdict only,verdict,735,43.0,184,2.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_verdict_n735_s44_sample42,A | 735 pairs | seed 44,A: verdict only,verdict,735,44.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_evidence_n250_s42_sample42,B | 250 pairs | seed 42,B: evidence first,evidence,250,42.0,184,2.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_evidence_n500_s42_sample42,B | 500 pairs | seed 42,B: evidence first,evidence,500,42.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_evidence_n735_s42_sample42,B | 735 pairs | seed 42,B: evidence first,evidence,735,42.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_evidence_n735_s43_sample42,B | 735 pairs | seed 43,B: evidence first,evidence,735,43.0,184,2.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False
+v1_evidence_n735_s44_sample42,B | 735 pairs | seed 44,B: evidence first,evidence,735,44.0,184,3.0,4a613ccf2ac40cea0cdbd56e22f0fef189552982,False

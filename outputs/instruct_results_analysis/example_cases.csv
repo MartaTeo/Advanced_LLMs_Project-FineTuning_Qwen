@@ -1,0 +1,4 @@
+outcome,claim_id,doc_id,claim,gold,A_verdict,B_verdict
+Only A correct,178,16322674,Birth-weight is negatively associated with breast cancer.,REFUTES,REFUTES,SUPPORTS
+Only B correct,30,24341590,A breast cancer patient's capacity to metabolize tamoxifen influences treatment outcome.,SUPPORTS,NOT_ENOUGH_INFO,SUPPORTS
+Both wrong,28,12670680,A T helper 2 cell (Th2) environment impedes disease development in patients with systemic lupus erythematosus (SLE).,REFUTES,SUPPORTS,SUPPORTS

@@ -58,13 +58,9 @@ flowchart TD
 
 ## Where the project stands
 
-The implementation includes grouped splits, training and prediction scripts, evaluation code, and saved 250-pair pilot results. These are validation results; larger runs and final evaluation remain to be completed.
+The implementation includes grouped splits, training and prediction scripts, and evaluation code. The untuned model has been evaluated on validation (see [Results so far](#results-so-far-validation-184-pairs)). The fine-tuning runs and the final evaluation remain to be done.
 
-The training implementation and the three notebooks are now on `main`. The notebooks use the shared project folders rather than copies of the training code or result files.
-
-- [Notebook 03: model results analysis](notebooks/03_model_results_analysis.ipynb) checks the saved pilot scores and reviews 16 illustrative mistakes.
-- [Pilot findings](docs/analysis/pilot_findings.md) explains the class trade-off and evidence errors.
-- [Next experiment commands](docs/experiments/README.md) prepares matching corrected 250/500/735-pair runs. The larger runs have not been started.
+- [Experiment commands](docs/experiments/README.md) prepare matched 250/500/735-pair runs for A and B.
 
 ## Understanding each block
 
@@ -100,7 +96,7 @@ The diagram places exploration before splitting for readability. In practice, ex
 
 Related claims can share an abstract. The reviewed implementation keeps connected groups of claims and abstracts together when dividing training from validation. This prevents a close relative of a validation example from appearing in training through the same abstract.
 
-The recorded internal split contains 735 training pairs and 184 validation pairs. The completed pilot uses 250 training pairs. The planned training sizes are 250, 500 and all 735 pairs. The final-test manifest contains 339 pairs. Pair counts differ from unique-claim counts; both should be reported.
+The recorded internal split contains 735 training pairs and 184 validation pairs. The planned training sizes are 250, 500 and all 735 pairs. The final-test manifest contains 339 pairs. Pair counts differ from unique-claim counts; both should be reported.
 
 **What this produces:** saved, shared example IDs. Every model uses the same validation and final-test examples.
 
@@ -114,7 +110,7 @@ We also test the output checker: does it reject surrounding prose when JSON-only
 
 ### 6A. Run original Qwen
 
-We evaluate `Qwen/Qwen2.5-0.5B` without changing its weights. This establishes what the starting model can already do. The development branch also includes an evidence-first prompt for the original model, helping distinguish a prompting effect from a training effect.
+We evaluate `Qwen/Qwen2.5-0.5B-Instruct` without changing its weights. This establishes what the starting model can already do. We also run it with the evidence-first prompt, to separate the effect of the prompt from the effect of training.
 
 **What this produces:** baseline predictions to compare with the adapted models.
 
@@ -146,7 +142,7 @@ Approaches A and B should share their training sample and comparable training se
 
 We score all model conditions on the same validation examples. Our main measure is **macro-F1**, which averages performance across the three verdict categories. We also inspect accuracy, results for each verdict, output-format reliability and evidence quality.
 
-The development branch reports an initial verdict macro-F1 of approximately 0.19 for original Qwen, 0.45 for verdict-only adaptation and 0.42 for evidence-first adaptation on validation. These are preliminary branch-reported results, not final-test findings or independently reproduced measurements.
+Current validation scores are in [Results so far](#results-so-far-validation-184-pairs).
 
 **What this produces:** a first comparison and candidate checkpoints. These results tell us which mistakes to investigate next.
 
@@ -209,7 +205,7 @@ Writing can begin before experiments finish, but findings must come from complet
 - [SciFact data documentation](https://github.com/allenai/scifact/blob/master/doc/data.md)
 - [SciFact evaluation documentation](https://github.com/allenai/scifact/blob/master/doc/evaluation.md)
 - [MultiVerS: related work and implementation](https://github.com/dwadden/multivers)
-- [Required Qwen2.5-0.5B base checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B)
+- [Qwen2.5-0.5B-Instruct checkpoint](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
 - [Official ACL style files](https://github.com/acl-org/acl-style-files)
 
 This workflow documentation was drafted with AI assistance and should be reviewed and updated by the group as the project progresses.
@@ -267,21 +263,21 @@ uv run pytest
 uv run python -m scifact_lora.train --format evidence --smoke
 ```
 
-**Base model on validation**, in three modes:
+**Untuned model on validation** (zero-shot), in three modes:
 - generating approach A's JSON;
 - choosing the verdict whose complete answer has the highest log-probability;
 - generating approach B's JSON.
 
 ```bash
-uv run python -m scifact_lora.predict --name base_verdict_generate --format verdict
+uv run python -m scifact_lora.predict --name zeroshot_verdict_generate --format verdict
 ```
 
 ```bash
-uv run python -m scifact_lora.predict --name base_verdict_score --format verdict --mode score
+uv run python -m scifact_lora.predict --name zeroshot_verdict_score --format verdict --mode score
 ```
 
 ```bash
-uv run python -m scifact_lora.predict --name base_evidence_generate --format evidence
+uv run python -m scifact_lora.predict --name zeroshot_evidence_generate --format evidence
 ```
 
 **LoRA fine-tuning**: `--format verdict` is approach A and `--format evidence` is approach B. `--n_train` takes the first N pairs of a seeded shuffle, so smaller training sets are contained in larger ones. Set `--sample_seed 42` to hold sample membership fixed while varying `--seed` for training; omitting it preserves the original behaviour. New runs save the sampled IDs and checksum in `train_sample.json`. Set `--device cpu` when CPU execution is needed; the default is automatic device selection.
@@ -321,11 +317,15 @@ uv run python -m scifact_lora.predict --name evidence_nall_s42 --format evidence
 - `01_data_exploration.ipynb`: Serge's exploration and validation baselines
 - `notebooks/01_data_preparation.ipynb`: step-by-step preparation and checks
 - `notebooks/02_data_exploration.ipynb`: data exploration with Altair charts
-- `notebooks/03_model_results_analysis.ipynb`: comparison of saved pilot results, errors and evidence selection
+- `notebooks/03_model_results_analysis.ipynb`: results analysis: scores, errors and evidence selection
 
-## Training correction after the pilot
+## Model: Qwen2.5-0.5B-Instruct
 
-The review corrected gradient accumulation for a final partial window: its loss is now divided by the actual number of micro-batches in that update. Previously it was always divided by 16, reducing the last update when a training size was not divisible by 16. The saved 250-pair pilot predictions and their scores are unchanged and come from the earlier implementation. New runs must record the corrected code commit; rerun the 250-pair comparison alongside larger training sizes before drawing conclusions about training-size effects.
+Every run uses `Qwen/Qwen2.5-0.5B-Instruct` at a pinned revision.
+
+- **Prompt**: a chat conversation, rendered with the model's chat template. The system message states the task; the user message gives the claim, the numbered abstract and the output format. A and B differ only in the last line of the user message.
+- **Targets** end with `<|im_end|>`, the end of an assistant turn, where generation stops.
+- **Decoding** is plain greedy. The checkpoint's `generation_config.json` sets sampling and a repetition penalty of 1.1, and that penalty would apply even to greedy decoding, so `generate()` sets every option itself.
 
 ## Results so far (validation, 184 pairs)
 
@@ -333,15 +333,19 @@ The review corrected gradient accumulation for a final partial window: its loss 
 |---|---|---|---|---|
 | Majority class (SUPPORTS) | 0.19 | 0.40 | | |
 | Claim only (TF-IDF + logistic regression) | 0.48 | 0.49 | | never sees the abstract |
-| Base model, A's prompt, generated | 0.19 | 0.40 | 99% | answers SUPPORTS to 99% of pairs |
-| Base model, verdict scored | 0.19 | 0.40 | N/A | ranks candidate answers; does not generate JSON |
-| Base model, B's prompt, generated | 0.18 | 0.32 | 82% | evidence F1 0.23 |
-| A, verdict only, 250 pairs | 0.45 | 0.46 | 100% | best epoch 3 |
-| B, evidence then verdict, 250 pairs | 0.42 | 0.46 | 100% | best epoch 2; evidence F1 0.29 |
+| Untuned model, A's prompt, generated | 0.22 | 0.40 | 100% | answers SUPPORTS to 97% of pairs, never NOT_ENOUGH_INFO |
+| Untuned model, verdict scored | 0.22 | 0.40 | N/A | same predictions as generation |
+| Untuned model, B's prompt, generated | 0.12 | 0.21 | 100% | answers REFUTES to 98% of pairs; lists 8.9 sentences on average; evidence F1 0.23 |
+| A, verdict only, 250 pairs | 0.50 | 0.52 | 100% | seed 42 |
+| A, verdict only, 500 pairs | 0.56 | 0.58 | 100% | seed 42 |
+| A, verdict only, 735 pairs | 0.60 ± 0.04 | 0.65 ± 0.05 | 100% | mean ± SD over seeds 42 / 43 / 44: 0.56, 0.59, 0.65 |
+| B, evidence then verdict, 250 pairs | 0.41 | 0.49 | 100% | seed 42; evidence F1 0.23 |
+| B, evidence then verdict, 500 pairs | 0.58 | 0.60 | 100% | seed 42; evidence F1 0.31 |
+| B, evidence then verdict, 735 pairs | 0.56 ± 0.04 | 0.64 ± 0.01 | 100% | seeds: 0.52, 0.58, 0.58; evidence F1 0.41–0.43 (TF-IDF top 3: 0.42) |
 
-The pilot uses one training seed. The paired claim-bootstrap comparison calculated in Notebook 03 gives B minus A macro-F1 = -0.028, with a 95% interval of [-0.106, 0.054]. This interval crosses zero and does not establish a clear winner or equivalence. It measures uncertainty from validation examples, not variation across training seeds. Checkpoints were selected on this same validation set.
+The untuned model follows the JSON format but doesn't do the task: it gives one answer to almost every pair, and which answer depends on the output format.
 
-The original parser accepts some outputs that a strict JSON/schema check would reject. Parser-valid output is therefore reported separately from the stricter checks in Notebook 03. Evidence F1 above uses the implementation's sentence-union scoring; its label-plus-rationale metric is described separately in the analysis.
+After fine-tuning on all 735 pairs, A is ahead of B for each of the three seeds. A − B in macro-F1 is +0.04, +0.01 and +0.06, with paired bootstrap 95% intervals of [−0.01, 0.10], [−0.07, 0.09] and [0.01, 0.12]. The scores move as much between seeds as between A and B. Checkpoints were chosen on this validation set, so these scores are optimistic; the test set gives the final comparison.
 
 ## Working on the code
 
@@ -353,4 +357,4 @@ The original parser accepts some outputs that a strict JSON/schema check would r
 - **SciFact**: Wadden et al. (2020), *Fact or Fiction: Verifying Scientific Claims*, EMNLP.
 	- Claims and evidence annotations (`claims_*.jsonl`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 	- Abstracts (`corpus.jsonl`): part of [S2ORC](https://github.com/allenai/s2orc), [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/).
-- **Model**: [Qwen/Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B).
+- **Model**: [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) (Apache 2.0).
