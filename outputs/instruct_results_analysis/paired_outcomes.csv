@@ -1,0 +1,553 @@
+seed,claim_id,doc_id,outcome
+42,28,12670680,Both wrong
+42,30,24341590,Only B correct
+42,41,18174210,Both correct
+42,46,380526,Both correct
+42,60,13899137,Both wrong
+42,60,13901073,Both correct
+42,61,13899137,Both correct
+42,61,13901073,Both correct
+42,74,4387784,Both correct
+42,78,5099266,Both correct
+42,79,5099266,Both correct
+42,81,1797622,Both correct
+42,96,14500725,Both correct
+42,98,6540064,Both wrong
+42,119,14606752,Both wrong
+42,120,14606752,Only B correct
+42,123,4883040,Both wrong
+42,126,24512064,Both correct
+42,138,26016929,Both wrong
+42,144,10582939,Both correct
+42,159,9394119,Both correct
+42,164,5824985,Both wrong
+42,165,5824985,Both wrong
+42,168,5824985,Both wrong
+42,169,5824985,Both wrong
+42,172,12670680,Both correct
+42,178,16322674,Only A correct
+42,178,17450673,Both wrong
+42,178,23557241,Both wrong
+42,178,27123743,Both wrong
+42,184,12827098,Both correct
+42,197,2177022,Both correct
+42,199,2177022,Both wrong
+42,235,4388470,Both correct
+42,243,8148122,Both correct
+42,255,5850219,Both correct
+42,256,5850219,Both correct
+42,290,15048300,Only A correct
+42,292,15048300,Only B correct
+42,296,4398832,Both correct
+42,365,600437,Only B correct
+42,366,13956305,Both correct
+42,379,19005293,Both wrong
+42,389,1148122,Both correct
+42,390,1148122,Both correct
+42,391,1148122,Both correct
+42,392,1148122,Both correct
+42,393,1148122,Both correct
+42,407,9889151,Both correct
+42,413,6309659,Both correct
+42,414,6309659,Both wrong
+42,416,6309659,Both wrong
+42,417,6309659,Both correct
+42,447,2052720,Both wrong
+42,448,2052720,Both correct
+42,455,12643937,Both wrong
+42,482,10991183,Both correct
+42,484,14637235,Both correct
+42,485,14637235,Only B correct
+42,486,14637235,Both correct
+42,487,14637235,Both correct
+42,494,34873974,Both wrong
+42,499,26064662,Only A correct
+42,504,10883736,Both wrong
+42,542,19688024,Both wrong
+42,548,18199839,Both correct
+42,550,33499189,Both correct
+42,553,1471041,Both wrong
+42,559,3475317,Both correct
+42,572,4447055,Both correct
+42,603,6540064,Both correct
+42,611,32408470,Only A correct
+42,620,2565138,Both correct
+42,645,12810152,Both wrong
+42,646,12810152,Both correct
+42,651,9433958,Both wrong
+42,652,9433958,Both wrong
+42,658,5293024,Both correct
+42,745,11291348,Both wrong
+42,746,11291348,Both correct
+42,747,11291348,Both wrong
+42,748,11291348,Both correct
+42,751,19800147,Both correct
+42,752,19800147,Both correct
+42,757,17123657,Both correct
+42,799,5293024,Both correct
+42,813,33387953,Both wrong
+42,815,8148304,Both correct
+42,816,8148304,Both wrong
+42,840,15663829,Both wrong
+42,841,15663829,Both correct
+42,848,14500725,Both wrong
+42,856,43334921,Both wrong
+42,857,43334921,Both wrong
+42,871,195689316,Both correct
+42,876,195689316,Both correct
+42,885,6477536,Both correct
+42,886,6477536,Both wrong
+42,896,14338915,Both correct
+42,897,14338915,Both correct
+42,901,6540064,Both correct
+42,916,18037805,Both correct
+42,928,18174210,Both wrong
+42,929,18174210,Both correct
+42,938,26231129,Both correct
+42,939,26231129,Both correct
+42,951,21414718,Both correct
+42,959,8780599,Both wrong
+42,962,935538,Both wrong
+42,962,4306711,Both correct
+42,962,13931771,Only A correct
+42,976,5304891,Both correct
+42,989,9988425,Both correct
+42,1003,4319844,Both correct
+42,1003,4899981,Both correct
+42,1003,14332945,Both correct
+42,1008,2547636,Both correct
+42,1015,6277638,Both correct
+42,1016,6277638,Both wrong
+42,1018,11603066,Only A correct
+42,1025,32408470,Only A correct
+42,1026,3113630,Both wrong
+42,1027,3113630,Only A correct
+42,1028,11899391,Both correct
+42,1028,13923140,Both correct
+42,1044,22500262,Both correct
+42,1045,22500262,Both correct
+42,1046,418246,Both correct
+42,1046,4324278,Both correct
+42,1046,16712164,Only B correct
+42,1052,18816720,Both correct
+42,1053,18816720,Both correct
+42,1054,10072941,Both correct
+42,1067,4429668,Both correct
+42,1068,4429668,Both correct
+42,1098,13552682,Both correct
+42,1115,44048701,Both wrong
+42,1127,27466734,Only B correct
+42,1128,9283422,Both correct
+42,1128,33499189,Both wrong
+42,1139,12009265,Both wrong
+42,1141,12009265,Both wrong
+42,1164,4455466,Both correct
+42,1165,4455466,Both correct
+42,1166,9889151,Both correct
+42,1193,20532591,Only A correct
+42,1195,26283293,Both correct
+42,1209,4347374,Both wrong
+42,1230,13905670,Both correct
+42,1231,13905670,Both correct
+42,1234,13905670,Both correct
+42,1260,24341590,Both wrong
+42,1268,52072815,Both correct
+42,1276,3475317,Both correct
+42,1293,43329366,Both wrong
+42,1297,9167230,Both correct
+42,1312,24177706,Both correct
+42,1314,13072112,Both correct
+42,1314,16237005,Both correct
+42,1315,13072112,Both correct
+42,1315,16237005,Both correct
+42,1328,3475317,Only B correct
+42,1334,11899391,Both wrong
+42,1334,13923140,Both correct
+42,1334,13940200,Both wrong
+42,1340,15482274,Both correct
+42,1341,15482274,Both correct
+42,1342,8148122,Both correct
+42,1347,19005293,Both wrong
+42,1348,19005293,Both correct
+42,1351,28369117,Both wrong
+42,1353,18816720,Both correct
+42,1364,8290953,Only A correct
+42,1372,21003930,Only B correct
+42,1373,21003930,Only A correct
+42,1380,16322674,Both wrong
+42,1380,17450673,Both wrong
+42,1380,23557241,Both wrong
+42,1381,13481880,Both correct
+42,1393,2000038,Only B correct
+42,1393,12440953,Both correct
+42,1397,17717391,Both correct
+42,1398,17717391,Both correct
+42,1405,10504681,Both correct
+43,28,12670680,Both wrong
+43,30,24341590,Both correct
+43,41,18174210,Both correct
+43,46,380526,Only A correct
+43,60,13899137,Only A correct
+43,60,13901073,Only B correct
+43,61,13899137,Both correct
+43,61,13901073,Both wrong
+43,74,4387784,Only A correct
+43,78,5099266,Both correct
+43,79,5099266,Only B correct
+43,81,1797622,Only B correct
+43,96,14500725,Only B correct
+43,98,6540064,Only A correct
+43,119,14606752,Both correct
+43,120,14606752,Both correct
+43,123,4883040,Both wrong
+43,126,24512064,Both correct
+43,138,26016929,Only A correct
+43,144,10582939,Only B correct
+43,159,9394119,Only A correct
+43,164,5824985,Only B correct
+43,165,5824985,Both wrong
+43,168,5824985,Both wrong
+43,169,5824985,Both wrong
+43,172,12670680,Both correct
+43,178,16322674,Only A correct
+43,178,17450673,Both correct
+43,178,23557241,Only A correct
+43,178,27123743,Both wrong
+43,184,12827098,Both wrong
+43,197,2177022,Both correct
+43,199,2177022,Only A correct
+43,235,4388470,Both correct
+43,243,8148122,Both correct
+43,255,5850219,Only B correct
+43,256,5850219,Only A correct
+43,290,15048300,Both correct
+43,292,15048300,Both wrong
+43,296,4398832,Both correct
+43,365,600437,Only B correct
+43,366,13956305,Both correct
+43,379,19005293,Only A correct
+43,389,1148122,Only B correct
+43,390,1148122,Only B correct
+43,391,1148122,Only B correct
+43,392,1148122,Both correct
+43,393,1148122,Both correct
+43,407,9889151,Both correct
+43,413,6309659,Both correct
+43,414,6309659,Both wrong
+43,416,6309659,Both wrong
+43,417,6309659,Both correct
+43,447,2052720,Both wrong
+43,448,2052720,Both correct
+43,455,12643937,Only A correct
+43,482,10991183,Both correct
+43,484,14637235,Only B correct
+43,485,14637235,Only B correct
+43,486,14637235,Both correct
+43,487,14637235,Both correct
+43,494,34873974,Both wrong
+43,499,26064662,Both correct
+43,504,10883736,Only A correct
+43,542,19688024,Both wrong
+43,548,18199839,Both correct
+43,550,33499189,Only B correct
+43,553,1471041,Only A correct
+43,559,3475317,Both correct
+43,572,4447055,Only B correct
+43,603,6540064,Both correct
+43,611,32408470,Only A correct
+43,620,2565138,Both wrong
+43,645,12810152,Only A correct
+43,646,12810152,Both correct
+43,651,9433958,Both wrong
+43,652,9433958,Only A correct
+43,658,5293024,Only B correct
+43,745,11291348,Both wrong
+43,746,11291348,Both correct
+43,747,11291348,Only A correct
+43,748,11291348,Both correct
+43,751,19800147,Both correct
+43,752,19800147,Both correct
+43,757,17123657,Both correct
+43,799,5293024,Both correct
+43,813,33387953,Both wrong
+43,815,8148304,Both wrong
+43,816,8148304,Both wrong
+43,840,15663829,Only A correct
+43,841,15663829,Both correct
+43,848,14500725,Both wrong
+43,856,43334921,Both correct
+43,857,43334921,Both correct
+43,871,195689316,Both wrong
+43,876,195689316,Both wrong
+43,885,6477536,Only B correct
+43,886,6477536,Only A correct
+43,896,14338915,Both wrong
+43,897,14338915,Both wrong
+43,901,6540064,Only B correct
+43,916,18037805,Both correct
+43,928,18174210,Both wrong
+43,929,18174210,Both correct
+43,938,26231129,Both correct
+43,939,26231129,Both correct
+43,951,21414718,Both correct
+43,959,8780599,Both correct
+43,962,935538,Only A correct
+43,962,4306711,Only A correct
+43,962,13931771,Both correct
+43,976,5304891,Both correct
+43,989,9988425,Both correct
+43,1003,4319844,Both correct
+43,1003,4899981,Both correct
+43,1003,14332945,Both correct
+43,1008,2547636,Both correct
+43,1015,6277638,Only A correct
+43,1016,6277638,Both correct
+43,1018,11603066,Only A correct
+43,1025,32408470,Only A correct
+43,1026,3113630,Both wrong
+43,1027,3113630,Both wrong
+43,1028,11899391,Both correct
+43,1028,13923140,Both correct
+43,1044,22500262,Both correct
+43,1045,22500262,Both correct
+43,1046,418246,Only B correct
+43,1046,4324278,Only B correct
+43,1046,16712164,Only B correct
+43,1052,18816720,Both wrong
+43,1053,18816720,Both wrong
+43,1054,10072941,Both correct
+43,1067,4429668,Both correct
+43,1068,4429668,Only B correct
+43,1098,13552682,Both correct
+43,1115,44048701,Both wrong
+43,1127,27466734,Both correct
+43,1128,9283422,Both correct
+43,1128,33499189,Both wrong
+43,1139,12009265,Both wrong
+43,1141,12009265,Both correct
+43,1164,4455466,Only B correct
+43,1165,4455466,Only B correct
+43,1166,9889151,Both correct
+43,1193,20532591,Only A correct
+43,1195,26283293,Only B correct
+43,1209,4347374,Only B correct
+43,1230,13905670,Only B correct
+43,1231,13905670,Only B correct
+43,1234,13905670,Both correct
+43,1260,24341590,Both correct
+43,1268,52072815,Both correct
+43,1276,3475317,Only B correct
+43,1293,43329366,Only A correct
+43,1297,9167230,Only A correct
+43,1312,24177706,Both correct
+43,1314,13072112,Both correct
+43,1314,16237005,Both correct
+43,1315,13072112,Both correct
+43,1315,16237005,Both correct
+43,1328,3475317,Only B correct
+43,1334,11899391,Only A correct
+43,1334,13923140,Both correct
+43,1334,13940200,Both wrong
+43,1340,15482274,Both correct
+43,1341,15482274,Both correct
+43,1342,8148122,Only B correct
+43,1347,19005293,Both wrong
+43,1348,19005293,Both correct
+43,1351,28369117,Both wrong
+43,1353,18816720,Both wrong
+43,1364,8290953,Both wrong
+43,1372,21003930,Both wrong
+43,1373,21003930,Both correct
+43,1380,16322674,Only A correct
+43,1380,17450673,Both correct
+43,1380,23557241,Both correct
+43,1381,13481880,Both correct
+43,1393,2000038,Only B correct
+43,1393,12440953,Both wrong
+43,1397,17717391,Only B correct
+43,1398,17717391,Only B correct
+43,1405,10504681,Both correct
+44,28,12670680,Both wrong
+44,30,24341590,Only B correct
+44,41,18174210,Both correct
+44,46,380526,Only A correct
+44,60,13899137,Both wrong
+44,60,13901073,Both correct
+44,61,13899137,Both correct
+44,61,13901073,Both correct
+44,74,4387784,Both correct
+44,78,5099266,Both correct
+44,79,5099266,Both correct
+44,81,1797622,Both correct
+44,96,14500725,Both correct
+44,98,6540064,Both wrong
+44,119,14606752,Both correct
+44,120,14606752,Both correct
+44,123,4883040,Both wrong
+44,126,24512064,Both correct
+44,138,26016929,Both wrong
+44,144,10582939,Both correct
+44,159,9394119,Both correct
+44,164,5824985,Both wrong
+44,165,5824985,Both wrong
+44,168,5824985,Only A correct
+44,169,5824985,Only A correct
+44,172,12670680,Both correct
+44,178,16322674,Only A correct
+44,178,17450673,Both wrong
+44,178,23557241,Both wrong
+44,178,27123743,Both wrong
+44,184,12827098,Both wrong
+44,197,2177022,Both correct
+44,199,2177022,Both wrong
+44,235,4388470,Both correct
+44,243,8148122,Both correct
+44,255,5850219,Both correct
+44,256,5850219,Both correct
+44,290,15048300,Both correct
+44,292,15048300,Both wrong
+44,296,4398832,Both correct
+44,365,600437,Both wrong
+44,366,13956305,Both correct
+44,379,19005293,Both wrong
+44,389,1148122,Both correct
+44,390,1148122,Both correct
+44,391,1148122,Both correct
+44,392,1148122,Both correct
+44,393,1148122,Both correct
+44,407,9889151,Both correct
+44,413,6309659,Both correct
+44,414,6309659,Both wrong
+44,416,6309659,Both wrong
+44,417,6309659,Both correct
+44,447,2052720,Both wrong
+44,448,2052720,Both correct
+44,455,12643937,Both wrong
+44,482,10991183,Both correct
+44,484,14637235,Both correct
+44,485,14637235,Both correct
+44,486,14637235,Both correct
+44,487,14637235,Both correct
+44,494,34873974,Both wrong
+44,499,26064662,Both correct
+44,504,10883736,Both wrong
+44,542,19688024,Both wrong
+44,548,18199839,Only A correct
+44,550,33499189,Both correct
+44,553,1471041,Both wrong
+44,559,3475317,Both correct
+44,572,4447055,Both correct
+44,603,6540064,Both correct
+44,611,32408470,Only A correct
+44,620,2565138,Both correct
+44,645,12810152,Both wrong
+44,646,12810152,Both correct
+44,651,9433958,Both wrong
+44,652,9433958,Both wrong
+44,658,5293024,Both correct
+44,745,11291348,Both wrong
+44,746,11291348,Both correct
+44,747,11291348,Both wrong
+44,748,11291348,Both correct
+44,751,19800147,Both correct
+44,752,19800147,Both correct
+44,757,17123657,Both correct
+44,799,5293024,Both correct
+44,813,33387953,Both wrong
+44,815,8148304,Only A correct
+44,816,8148304,Both wrong
+44,840,15663829,Both correct
+44,841,15663829,Both correct
+44,848,14500725,Both wrong
+44,856,43334921,Only A correct
+44,857,43334921,Only B correct
+44,871,195689316,Only B correct
+44,876,195689316,Only B correct
+44,885,6477536,Both correct
+44,886,6477536,Both wrong
+44,896,14338915,Only A correct
+44,897,14338915,Only A correct
+44,901,6540064,Both correct
+44,916,18037805,Both correct
+44,928,18174210,Both wrong
+44,929,18174210,Both correct
+44,938,26231129,Both correct
+44,939,26231129,Both correct
+44,951,21414718,Both correct
+44,959,8780599,Both wrong
+44,962,935538,Both wrong
+44,962,4306711,Only A correct
+44,962,13931771,Only A correct
+44,976,5304891,Both correct
+44,989,9988425,Both correct
+44,1003,4319844,Both correct
+44,1003,4899981,Both correct
+44,1003,14332945,Both correct
+44,1008,2547636,Both correct
+44,1015,6277638,Only A correct
+44,1016,6277638,Both correct
+44,1018,11603066,Only A correct
+44,1025,32408470,Only A correct
+44,1026,3113630,Both wrong
+44,1027,3113630,Both wrong
+44,1028,11899391,Both correct
+44,1028,13923140,Both correct
+44,1044,22500262,Both correct
+44,1045,22500262,Both correct
+44,1046,418246,Both correct
+44,1046,4324278,Both correct
+44,1046,16712164,Both correct
+44,1052,18816720,Both correct
+44,1053,18816720,Both correct
+44,1054,10072941,Both correct
+44,1067,4429668,Both correct
+44,1068,4429668,Both correct
+44,1098,13552682,Both correct
+44,1115,44048701,Both wrong
+44,1127,27466734,Only B correct
+44,1128,9283422,Both correct
+44,1128,33499189,Both wrong
+44,1139,12009265,Both wrong
+44,1141,12009265,Both correct
+44,1164,4455466,Both correct
+44,1165,4455466,Both correct
+44,1166,9889151,Both correct
+44,1193,20532591,Only A correct
+44,1195,26283293,Both correct
+44,1209,4347374,Only B correct
+44,1230,13905670,Both correct
+44,1231,13905670,Both correct
+44,1234,13905670,Both correct
+44,1260,24341590,Both correct
+44,1268,52072815,Both correct
+44,1276,3475317,Only B correct
+44,1293,43329366,Both wrong
+44,1297,9167230,Both correct
+44,1312,24177706,Both correct
+44,1314,13072112,Both correct
+44,1314,16237005,Both correct
+44,1315,13072112,Both correct
+44,1315,16237005,Both correct
+44,1328,3475317,Only B correct
+44,1334,11899391,Both wrong
+44,1334,13923140,Both correct
+44,1334,13940200,Both wrong
+44,1340,15482274,Both correct
+44,1341,15482274,Both correct
+44,1342,8148122,Both correct
+44,1347,19005293,Both wrong
+44,1348,19005293,Both correct
+44,1351,28369117,Both wrong
+44,1353,18816720,Both correct
+44,1364,8290953,Only A correct
+44,1372,21003930,Both wrong
+44,1373,21003930,Both correct
+44,1380,16322674,Only A correct
+44,1380,17450673,Both wrong
+44,1380,23557241,Only B correct
+44,1381,13481880,Both correct
+44,1393,2000038,Both correct
+44,1393,12440953,Only A correct
+44,1397,17717391,Both correct
+44,1398,17717391,Both correct
+44,1405,10504681,Both correct
