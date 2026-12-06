@@ -79,10 +79,10 @@
     "01_data_exploration.ipynb": "6788ed85085cc308f2fd55707d9a64cbfc0bfbcf0cb2c4f0dcde948a14ca0e23"
   },
   "packages": {
-    "numpy": "2.5.5",
-    "pandas": "3.1.2",
-    "scikit-learn": "1.9.1",
-    "altair": "6.3.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "altair": "6.2.2",
     "vl-convert-python": "1.9.0.post1"
   }
 }

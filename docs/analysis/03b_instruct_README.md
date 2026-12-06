@@ -49,6 +49,11 @@ uv run --with-requirements notebooks/requirements.txt --with jupyterlab jupyter 
 
 The notebook writes only into `outputs/instruct_results_analysis`. Source prediction files are unchanged. Extra source files in this analysis package are for provenance; it is not a replacement training-code distribution.
 
+## Upload when ready
+
+Nothing has been pushed automatically. Run `bash upload_notebook03b.sh` from the package folder, or use its absolute path. The script clones `switch/qwen-instruct`, checks that the analysed source files still match, then adds only Notebook 03b, its derived analysis files and its two documentation/provenance files. It does not copy training code, raw data or model weights into the repository.
+
+The default target is the Instruct branch because that branch contains these experiments. This adds the notebook to the same branch as pull request #2. It does not merge that pull request or overwrite the old Notebook 03. If the branch has changed since this snapshot, the input check stops the upload so we can review the new inputs first.
 
 ## The next notebook
 
