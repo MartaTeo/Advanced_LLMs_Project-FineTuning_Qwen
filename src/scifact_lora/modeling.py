@@ -74,14 +74,15 @@ def _left_pad(seqs: list[list[int]], pad_id: int) -> tuple[torch.Tensor, torch.T
 
 
 @torch.no_grad()
-def generate(model, tokenizer, prompts: list[str], max_new_tokens: int, batch_size: int = 8) -> list[str]:
+def generate(model, tokenizer, prompts: list[str], max_new_tokens: int, batch_size: int = 8, *, progress=None) -> list[str]:
     """Greedy completions, in the order of `prompts`. Prompts are batched by length to limit padding."""
     model.eval()
     device = next(model.parameters()).device
     encoded = [encode(tokenizer, p) for p in prompts]
     order = sorted(range(len(prompts)), key=lambda i: len(encoded[i]))
     outputs: list[str | None] = [None] * len(prompts)
-    for start in range(0, len(order), batch_size):
+    batches = range(0, len(order), batch_size)
+    for start in progress(batches) if progress is not None else batches:
         idx = order[start:start + batch_size]
         ids, mask = _left_pad([encoded[i] for i in idx], tokenizer.pad_token_id)
         # The Instruct checkpoint's generation_config sets sampling and repetition_penalty 1.1;

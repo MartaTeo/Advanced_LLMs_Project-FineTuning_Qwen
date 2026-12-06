@@ -30,7 +30,7 @@ MAX_NEW_TOKENS = {"verdict": 24, "evidence": 128}
 
 
 def run_inference(model, tokenizer, pairs: list[dict], fmt: str, mode: str = "generate",
-                  batch_size: int = 8, max_new_tokens: int | None = None) -> list[dict]:
+                  batch_size: int = 8, max_new_tokens: int | None = None, *, progress=None) -> list[dict]:
     """Prediction records for `pairs`.
 
     generate  greedy decoding, then parse the first JSON object
@@ -39,7 +39,7 @@ def run_inference(model, tokenizer, pairs: list[dict], fmt: str, mode: str = "ge
     """
     prompts = [build_prompt(tokenizer, p, fmt) for p in pairs]
     if mode == "generate":
-        outputs = generate(model, tokenizer, prompts, max_new_tokens or MAX_NEW_TOKENS[fmt], batch_size)
+        outputs = generate(model, tokenizer, prompts, max_new_tokens or MAX_NEW_TOKENS[fmt], batch_size, progress=progress)
         return [make_record(p, parse_output(o, fmt), o) for p, o in zip(pairs, outputs)]
     if mode == "score":
         if fmt != "verdict":

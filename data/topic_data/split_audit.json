@@ -1,0 +1,487 @@
+{
+  "source": "data/claims_train_classified.jsonl",
+  "scope": "Internal split of labeled training claims; official SciFact dev/test excluded.",
+  "seed": 42,
+  "target_fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "splits": {
+    "train": {
+      "pairs": 643,
+      "claims": 566,
+      "groups": 338
+    },
+    "val": {
+      "pairs": 138,
+      "claims": 116,
+      "groups": 69
+    },
+    "test": {
+      "pairs": 138,
+      "claims": 127,
+      "groups": 83
+    }
+  },
+  "coverage_by_topic": {
+    "Biomedical Engineering & Materials": {
+      "independent_groups": 4,
+      "pairs": {
+        "train": 3,
+        "val": 2,
+        "test": 1
+      },
+      "empty_splits": []
+    },
+    "Cell & Developmental Biology": {
+      "independent_groups": 61,
+      "pairs": {
+        "train": 82,
+        "val": 17,
+        "test": 18
+      },
+      "empty_splits": []
+    },
+    "Genetics & Molecular Biology": {
+      "independent_groups": 84,
+      "pairs": {
+        "train": 114,
+        "val": 25,
+        "test": 24
+      },
+      "empty_splits": []
+    },
+    "Immunology & Infectious Disease": {
+      "independent_groups": 102,
+      "pairs": {
+        "train": 135,
+        "val": 28,
+        "test": 28
+      },
+      "empty_splits": []
+    },
+    "Neuroscience & Mental Health": {
+      "independent_groups": 46,
+      "pairs": {
+        "train": 59,
+        "val": 13,
+        "test": 13
+      },
+      "empty_splits": []
+    },
+    "Nutrition & Metabolism": {
+      "independent_groups": 47,
+      "pairs": {
+        "train": 61,
+        "val": 13,
+        "test": 14
+      },
+      "empty_splits": []
+    },
+    "Oncology & Cancer": {
+      "independent_groups": 61,
+      "pairs": {
+        "train": 82,
+        "val": 18,
+        "test": 18
+      },
+      "empty_splits": []
+    },
+    "Other": {
+      "independent_groups": 18,
+      "pairs": {
+        "train": 24,
+        "val": 5,
+        "test": 5
+      },
+      "empty_splits": []
+    },
+    "Pharmacology & Toxicology": {
+      "independent_groups": 31,
+      "pairs": {
+        "train": 40,
+        "val": 8,
+        "test": 8
+      },
+      "empty_splits": []
+    },
+    "Public Health & Epidemiology": {
+      "independent_groups": 38,
+      "pairs": {
+        "train": 43,
+        "val": 9,
+        "test": 9
+      },
+      "empty_splits": []
+    }
+  },
+  "coverage_by_verdict": {
+    "SUPPORTS": {
+      "independent_groups": 268,
+      "pairs": {
+        "train": 259,
+        "val": 57,
+        "test": 54
+      },
+      "empty_splits": []
+    },
+    "REFUTES": {
+      "independent_groups": 148,
+      "pairs": {
+        "train": 134,
+        "val": 30,
+        "test": 30
+      },
+      "empty_splits": []
+    },
+    "NOT_ENOUGH_INFO": {
+      "independent_groups": 210,
+      "pairs": {
+        "train": 250,
+        "val": 51,
+        "test": 54
+      },
+      "empty_splits": []
+    }
+  },
+  "coverage_by_topic_verdict": [
+    {
+      "topic": "Biomedical Engineering & Materials",
+      "verdict": "SUPPORTS",
+      "independent_groups": 2,
+      "pairs": {
+        "train": 1,
+        "val": 2,
+        "test": 0
+      },
+      "empty_splits": [
+        "test"
+      ]
+    },
+    {
+      "topic": "Biomedical Engineering & Materials",
+      "verdict": "REFUTES",
+      "independent_groups": 2,
+      "pairs": {
+        "train": 1,
+        "val": 0,
+        "test": 1
+      },
+      "empty_splits": [
+        "val"
+      ]
+    },
+    {
+      "topic": "Biomedical Engineering & Materials",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 1,
+      "pairs": {
+        "train": 1,
+        "val": 0,
+        "test": 0
+      },
+      "empty_splits": [
+        "val",
+        "test"
+      ]
+    },
+    {
+      "topic": "Cell & Developmental Biology",
+      "verdict": "SUPPORTS",
+      "independent_groups": 37,
+      "pairs": {
+        "train": 43,
+        "val": 9,
+        "test": 9
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Cell & Developmental Biology",
+      "verdict": "REFUTES",
+      "independent_groups": 12,
+      "pairs": {
+        "train": 11,
+        "val": 2,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Cell & Developmental Biology",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 27,
+      "pairs": {
+        "train": 28,
+        "val": 6,
+        "test": 6
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Genetics & Molecular Biology",
+      "verdict": "SUPPORTS",
+      "independent_groups": 37,
+      "pairs": {
+        "train": 33,
+        "val": 7,
+        "test": 7
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Genetics & Molecular Biology",
+      "verdict": "REFUTES",
+      "independent_groups": 14,
+      "pairs": {
+        "train": 12,
+        "val": 3,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Genetics & Molecular Biology",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 51,
+      "pairs": {
+        "train": 69,
+        "val": 15,
+        "test": 14
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Immunology & Infectious Disease",
+      "verdict": "SUPPORTS",
+      "independent_groups": 67,
+      "pairs": {
+        "train": 65,
+        "val": 14,
+        "test": 13
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Immunology & Infectious Disease",
+      "verdict": "REFUTES",
+      "independent_groups": 26,
+      "pairs": {
+        "train": 24,
+        "val": 5,
+        "test": 5
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Immunology & Infectious Disease",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 40,
+      "pairs": {
+        "train": 46,
+        "val": 9,
+        "test": 10
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Neuroscience & Mental Health",
+      "verdict": "SUPPORTS",
+      "independent_groups": 26,
+      "pairs": {
+        "train": 24,
+        "val": 6,
+        "test": 5
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Neuroscience & Mental Health",
+      "verdict": "REFUTES",
+      "independent_groups": 19,
+      "pairs": {
+        "train": 19,
+        "val": 4,
+        "test": 4
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Neuroscience & Mental Health",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 17,
+      "pairs": {
+        "train": 16,
+        "val": 3,
+        "test": 4
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Nutrition & Metabolism",
+      "verdict": "SUPPORTS",
+      "independent_groups": 27,
+      "pairs": {
+        "train": 25,
+        "val": 5,
+        "test": 6
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Nutrition & Metabolism",
+      "verdict": "REFUTES",
+      "independent_groups": 16,
+      "pairs": {
+        "train": 12,
+        "val": 3,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Nutrition & Metabolism",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 18,
+      "pairs": {
+        "train": 24,
+        "val": 5,
+        "test": 5
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Oncology & Cancer",
+      "verdict": "SUPPORTS",
+      "independent_groups": 38,
+      "pairs": {
+        "train": 37,
+        "val": 8,
+        "test": 8
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Oncology & Cancer",
+      "verdict": "REFUTES",
+      "independent_groups": 21,
+      "pairs": {
+        "train": 24,
+        "val": 5,
+        "test": 5
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Oncology & Cancer",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 19,
+      "pairs": {
+        "train": 21,
+        "val": 5,
+        "test": 5
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Other",
+      "verdict": "SUPPORTS",
+      "independent_groups": 7,
+      "pairs": {
+        "train": 6,
+        "val": 1,
+        "test": 1
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Other",
+      "verdict": "REFUTES",
+      "independent_groups": 5,
+      "pairs": {
+        "train": 5,
+        "val": 2,
+        "test": 1
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Other",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 9,
+      "pairs": {
+        "train": 13,
+        "val": 2,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Pharmacology & Toxicology",
+      "verdict": "SUPPORTS",
+      "independent_groups": 13,
+      "pairs": {
+        "train": 12,
+        "val": 3,
+        "test": 2
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Pharmacology & Toxicology",
+      "verdict": "REFUTES",
+      "independent_groups": 18,
+      "pairs": {
+        "train": 15,
+        "val": 3,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Pharmacology & Toxicology",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 12,
+      "pairs": {
+        "train": 13,
+        "val": 2,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Public Health & Epidemiology",
+      "verdict": "SUPPORTS",
+      "independent_groups": 15,
+      "pairs": {
+        "train": 13,
+        "val": 2,
+        "test": 3
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Public Health & Epidemiology",
+      "verdict": "REFUTES",
+      "independent_groups": 15,
+      "pairs": {
+        "train": 11,
+        "val": 3,
+        "test": 2
+      },
+      "empty_splits": []
+    },
+    {
+      "topic": "Public Health & Epidemiology",
+      "verdict": "NOT_ENOUGH_INFO",
+      "independent_groups": 17,
+      "pairs": {
+        "train": 19,
+        "val": 4,
+        "test": 4
+      },
+      "empty_splits": []
+    }
+  ]
+}

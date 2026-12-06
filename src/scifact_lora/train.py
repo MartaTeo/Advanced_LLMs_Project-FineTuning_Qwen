@@ -20,12 +20,13 @@ import json
 import math
 import random
 import time
+from pathlib import Path
 
 import torch
 from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM
 
-from scifact_lora.data import REPO_ROOT, load_split
+from scifact_lora.data import REPO_ROOT, load_jsonl, load_split
 from scifact_lora.evaluate import summarise
 from scifact_lora.modeling import (
     DTYPES, MODEL_NAME, MODEL_REVISION, PeakMemory, encode, environment_info, get_device, load_tokenizer, set_seed,
@@ -36,7 +37,7 @@ from scifact_lora.prompts import FORMATS, build_prompt, build_target
 IGNORE = -100
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--format", required=True, choices=FORMATS)
     parser.add_argument("--n_train", type=int, default=None, help="first N of the seeded shuffle (nested subsets); default all")
@@ -62,7 +63,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--name", default=None, help="default: <format>_n<n_train>_s<seed>")
     parser.add_argument("--out_root", default="outputs")
     parser.add_argument("--smoke", action="store_true", help="20 pairs, 1 epoch, 10 validation pairs")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.smoke:
         args.n_train, args.epochs, args.val_limit = 20, 1, 10
         args.batch_size, args.grad_accum = 1, 2
@@ -134,6 +135,15 @@ def cosine_with_warmup(optimizer, warmup_steps: int, total_steps: int):
 
 def main() -> None:
     args = parse_args()
+    train(args)
+
+
+def train(args: argparse.Namespace, *, topic_data: Path | None = None, progress=None) -> dict:
+    """Run the original trainer with optional topic split files and progress bars."""
+    def report(*values):
+        if progress is None:
+            print(*values)
+
     name = args.name or f"{args.format}_n{args.n_train or 'all'}_s{args.seed}"
     out = REPO_ROOT / args.out_root
     if args.smoke:
@@ -147,18 +157,31 @@ def main() -> None:
     tokenizer = load_tokenizer()
 
     sample_seed = args.seed if args.sample_seed is None else args.sample_seed
-    train_pairs = training_subset(load_split("train"), args.n_train, sample_seed)
+    train_path = REPO_ROOT / "data/splits/train.csv"
+    if topic_data is None:
+        train_pool = load_split("train")
+        val_pairs = load_split("val")
+    else:
+        train_path = topic_data / "topic_train.jsonl"
+        train_pool = load_jsonl(train_path)
+        val_pairs = load_jsonl(topic_data / "topic_val.jsonl")
+    val_pairs = val_pairs[: args.val_limit]
+    train_pairs = training_subset(train_pool, args.n_train, sample_seed)
     sample_ids = [{"claim_id": pair["claim_id"], "doc_id": pair["doc_id"]} for pair in train_pairs]
     sample_hash = hashlib.sha256(json.dumps(sample_ids, sort_keys=True).encode("utf-8")).hexdigest()
     sample_record = {
         "sample_seed": sample_seed,
         "pairs": sample_ids,
         "ordered_pairs_sha256": sample_hash,
-        "train_split_sha256": hashlib.sha256((REPO_ROOT / "data/splits/train.csv").read_bytes()).hexdigest(),
+        "train_split_sha256": hashlib.sha256(train_path.read_bytes()).hexdigest(),
     }
+    if topic_data is not None:
+        sample_record["val_split_sha256"] = hashlib.sha256(
+            (topic_data / "topic_val.jsonl").read_bytes()
+        ).hexdigest()
     (run_dir / "train_sample.json").write_text(json.dumps(sample_record, indent=2) + "\n")
-    val_pairs = load_split("val")[: args.val_limit]
-    examples = [encode_example(tokenizer, p, args.format) for p in train_pairs]
+    to_encode = progress(train_pairs, desc="Encode training pairs", unit="pair", leave=False) if progress else train_pairs
+    examples = [encode_example(tokenizer, p, args.format) for p in to_encode]
     too_long = sum(len(e["input_ids"]) > args.max_length for e in examples)
     if too_long:
         raise SystemExit(f"{too_long} training examples exceed max_length={args.max_length}")
@@ -182,7 +205,7 @@ def main() -> None:
     total_steps = steps_per_epoch * args.epochs
     scheduler = cosine_with_warmup(optimizer, round(args.warmup_ratio * total_steps), total_steps)
 
-    print(f"{name}: {len(examples)} training pairs, {len(val_pairs)} validation pairs, device {device.type}, "
+    report(f"{name}: {len(examples)} training pairs, {len(val_pairs)} validation pairs, device {device.type}, "
           f"{trainable:,} trainable parameters ({trainable / total:.2%}), {total_steps} optimiser steps")
 
     memory = PeakMemory(device)
@@ -198,7 +221,9 @@ def main() -> None:
         order = torch.randperm(len(examples), generator=torch.Generator().manual_seed(args.seed + epoch)).tolist()
         batches = [order[i:i + args.batch_size] for i in range(0, len(order), args.batch_size)]
         running = []
-        for b, batch_idx in enumerate(batches):
+        pbar = progress(batches, desc=f"Train · epoch {epoch}/{args.epochs}", unit="batch",
+                        leave=False) if progress else None
+        for b, batch_idx in enumerate(pbar if pbar is not None else batches):
             batch = {k: v.to(device) for k, v in collate([examples[i] for i in batch_idx], tokenizer.pad_token_id).items()}
             loss = target_loss(model, batch)
             divisor = accumulation_divisor(b, len(batches), args.grad_accum)
@@ -215,12 +240,18 @@ def main() -> None:
                 log.write(json.dumps(entry) + "\n")
                 log.flush()
                 running = []
-                if step % 10 == 0 or step == total_steps:
-                    print(f"  step {step}/{total_steps}  loss {entry['loss']:.4f}  lr {entry['lr']:.2e}")
+                if pbar is not None:
+                    pbar.set_postfix(loss=f"{entry['loss']:.4f}", lr=f"{entry['lr']:.2e}", refresh=False)
+                elif step % 10 == 0 or step == total_steps:
+                    report(f"  step {step}/{total_steps}  loss {entry['loss']:.4f}  lr {entry['lr']:.2e}")
         train_seconds = time.time() - epoch_start
 
         eval_start = time.time()
-        records = run_inference(model, tokenizer, val_pairs, args.format, "generate", args.eval_batch_size)
+        def validation_bar(batches):
+            return progress(batches, desc=f"Validate · epoch {epoch}/{args.epochs}", unit="batch", leave=False)
+
+        records = run_inference(model, tokenizer, val_pairs, args.format, "generate",
+                                args.eval_batch_size, progress=validation_bar if progress else None)
         metrics = summarise(records, args.format)
         eval_seconds = time.time() - eval_start
         memory.sample()
@@ -232,7 +263,7 @@ def main() -> None:
         log.write(json.dumps(entry) + "\n")
         log.flush()
         epoch_times.append(entry)
-        print(f"epoch {epoch}: val macro-F1 {v['macro_f1']:.3f}, accuracy {v['accuracy']:.3f}, valid {v['valid_rate']:.0%} "
+        report(f"epoch {epoch}: val macro-F1 {v['macro_f1']:.3f}, accuracy {v['accuracy']:.3f}, valid {v['valid_rate']:.0%} "
               f"(train {train_seconds:.0f}s, eval {eval_seconds:.0f}s)")
 
         if v["macro_f1"] > best["macro_f1"]:
@@ -265,9 +296,10 @@ def main() -> None:
     }
     (run_dir / "run_info.json").write_text(json.dumps(run_info, indent=2) + "\n")
     mem = memory.report()
-    print(f"best epoch {best['epoch']} (val macro-F1 {best['macro_f1']:.3f}); {run_info['total_seconds']:.0f}s total, "
+    report(f"best epoch {best['epoch']} (val macro-F1 {best['macro_f1']:.3f}); {run_info['total_seconds']:.0f}s total, "
           f"peak memory {mem['tensors_gb']} GB in tensors, {mem['total_gb']} GB reserved")
-    print("wrote", run_dir.relative_to(REPO_ROOT), "and", adapter_dir.relative_to(REPO_ROOT))
+    report("wrote", run_dir.relative_to(REPO_ROOT), "and", adapter_dir.relative_to(REPO_ROOT))
+    return run_info
 
 
 if __name__ == "__main__":
