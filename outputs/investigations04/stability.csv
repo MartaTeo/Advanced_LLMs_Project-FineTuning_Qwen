@@ -1,0 +1,19 @@
+approach,class,status,pairs,share
+A: verdict only,Supports,Always correct,45,0.6081081081081081
+A: verdict only,Supports,Mixed across seeds,17,0.22972972972972974
+A: verdict only,Supports,Always wrong,12,0.16216216216216217
+A: verdict only,Refutes,Always correct,6,0.15384615384615385
+A: verdict only,Refutes,Mixed across seeds,23,0.5897435897435898
+A: verdict only,Refutes,Always wrong,10,0.2564102564102564
+A: verdict only,NEI,Always correct,28,0.39436619718309857
+A: verdict only,NEI,Mixed across seeds,37,0.5211267605633803
+A: verdict only,NEI,Always wrong,6,0.08450704225352113
+B: evidence first,Supports,Always correct,47,0.6351351351351351
+B: evidence first,Supports,Mixed across seeds,16,0.21621621621621623
+B: evidence first,Supports,Always wrong,11,0.14864864864864866
+B: evidence first,Refutes,Always correct,2,0.05128205128205128
+B: evidence first,Refutes,Mixed across seeds,12,0.3076923076923077
+B: evidence first,Refutes,Always wrong,25,0.6410256410256411
+B: evidence first,NEI,Always correct,47,0.6619718309859155
+B: evidence first,NEI,Mixed across seeds,12,0.16901408450704225
+B: evidence first,NEI,Always wrong,12,0.16901408450704225

@@ -1,0 +1,14 @@
+setting,recorded_values,values_compared,decision,what_the_evidence_supports
+lr,0.0002,1,Needs experiment,One value was used; compare one alternative with all other choices fixed.
+epochs,3,1,Investigate,"Three epochs were logged; best-checkpoint retention works, but the optimal training duration is unknown."
+max_length,2048,1,Keep for now,Recreated observed training inputs fit; increasing the cap has no observed truncation problem to fix.
+batch_size,1,1,Keep for now,"A recorded micro-batch/hardware choice, not a demonstrated statistical optimum."
+grad_accum,16,1,Keep for now,Keeps the recorded effective batch; the partial-window correction is already present in the analysed training source.
+lora_r,16,1,Keep for now,No rank comparison exists; weak performance alone does not establish insufficient rank.
+lora_alpha,32,1,Keep for now,No alpha comparison exists; avoid changing several LoRA settings together.
+lora_dropout,0.05,1,Keep for now,"A default used consistently, not an empirically selected optimum."
+target_modules,"q_proj,k_proj,v_proj,o_proj",1,Keep for now,Same modules were adapted in A and B; no alternative module study exists.
+precision,fp32,1,Keep for now,"Treat reduced precision as a separate memory/speed comparison, not a presumed semantic fix."
+warmup_ratio,0.06,1,Keep for now,No warmup sweep exists; investigate only through a planned comparison.
+gradient_checkpointing,False,1,Keep for now,"A hardware/memory control, not a direct cure for refutation errors."
+sample_seed,42,1,Keep for now,Actual sample IDs and hashes match across approaches and training seeds.
