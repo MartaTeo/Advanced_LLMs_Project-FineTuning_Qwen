@@ -8,6 +8,7 @@ from scifact_lora.data import REPO_ROOT
 
 RUNS_DIR = REPO_ROOT / "outputs/runs"
 FIGURES_DIR = REPO_ROOT / "figures"
+GOLD_EVIDENCE_DIR = REPO_ROOT / "outputs/gold_evidence"  # scripts/run_gold_evidence.py, validation only
 FORMAT = {"A": "verdict", "B": "evidence"}
 MODEL_SIZES = ("0.5b", "1.5b")
 SIZES = {"0.5b": (250, 500, 735), "1.5b": (735,)}  # training pairs per model size
@@ -33,6 +34,12 @@ def fine_tuned_runs(model: str = "0.5b") -> list[tuple[str, int, int, str]]:
 
 def load_records(name: str, split: str) -> list[dict]:
     with open(RUNS_DIR / name / f"{split}_predictions.jsonl") as f:
+        return [json.loads(line) for line in f]
+
+
+def load_gold_evidence(name: str, condition: str = "gold") -> list[dict]:
+    """B's verdicts on validation with its evidence fixed: "gold" sentences or its "own" predicted ones."""
+    with open(GOLD_EVIDENCE_DIR / name / f"val_{condition}_predictions.jsonl") as f:
         return [json.loads(line) for line in f]
 
 

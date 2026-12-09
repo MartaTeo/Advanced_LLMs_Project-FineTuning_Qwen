@@ -31,9 +31,8 @@ from scifact_lora.evaluate import macro_f1, summarise
 from scifact_lora.modeling import MODELS, environment_info, get_device, load_model, load_tokenizer, score_candidates
 from scifact_lora.predict import write_jsonl
 from scifact_lora.prompts import build_prompt
-from scifact_lora.results import SEEDS, TAG, load_records, run_name
+from scifact_lora.results import GOLD_EVIDENCE_DIR, SEEDS, TAG, load_records, run_name
 
-OUT_DIR = REPO_ROOT / "outputs/gold_evidence"
 CONDITIONS = ("own", "gold")
 
 
@@ -55,7 +54,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", nargs="*", default=None, help="run names (default: every B run at 735 pairs)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N val pairs (for a quick check)")
-    parser.add_argument("--out_dir", default=str(OUT_DIR))
+    parser.add_argument("--out_dir", default=str(GOLD_EVIDENCE_DIR))
     args = parser.parse_args()
 
     runs = default_runs()

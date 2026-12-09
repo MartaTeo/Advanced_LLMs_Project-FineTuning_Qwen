@@ -1,15 +1,15 @@
-# Scientific claim verification with Qwen2.5-0.5B-Instruct and LoRA
+# Scientific claim verification with Qwen2.5-Instruct and LoRA
 
 Does training a small model to point at the evidence before giving its verdict help it verify scientific claims?
 
-Given a claim and one abstract with numbered sentences, the model decides whether the abstract **SUPPORTS** the claim, **REFUTES** it, or gives **NOT_ENOUGH_INFO**. We fine-tune `Qwen/Qwen2.5-0.5B-Instruct` with LoRA on [SciFact](https://github.com/allenai/scifact) in two ways, on the same training pairs:
+Given a claim and one abstract with numbered sentences, the model decides whether the abstract **SUPPORTS** the claim, **REFUTES** it, or gives **NOT_ENOUGH_INFO**. We fine-tune `Qwen/Qwen2.5-0.5B-Instruct` with LoRA on [SciFact](https://github.com/allenai/scifact) in two ways, on the same training pairs, and repeat the comparison with `Qwen/Qwen2.5-1.5B-Instruct`:
 
 - **A, verdict only**: the target is `{"verdict": "REFUTES"}`
 - **B, evidence then verdict**: the target is `{"evidence": [4, 7], "verdict": "REFUTES"}` (sentence numbers from 0)
 
 ## Results (validation, 184 pairs)
 
-Macro-F1 is the main metric. Rows at 735 pairs are the mean ± SD over training seeds 42, 43 and 44. Test results are pending: the test set is scored once, after every choice is fixed.
+Macro-F1 is the main metric. Rows at 735 pairs are the mean ± SD over training seeds 42, 43 and 44. Models are 0.5B unless marked 1.5B. Test results are pending: the test set is scored once, after every choice is fixed.
 
 | System | Macro-F1 | Accuracy | REFUTES F1 |
 |---|---|---|---|
@@ -20,11 +20,16 @@ Macro-F1 is the main metric. Rows at 735 pairs are the mean ± SD over training 
 | B, 250 / 500 pairs (seed 42) | 0.41 / 0.58 | 0.49 / 0.60 | 0.16 / 0.44 |
 | **A, 735 pairs** | **0.60 ± 0.04** | 0.65 ± 0.05 | 0.42 ± 0.18 |
 | **B, 735 pairs** | **0.56 ± 0.04** | 0.64 ± 0.01 | 0.29 ± 0.18 |
+| Untuned 1.5B, A's prompt | 0.24 | 0.41 | 0.14 |
+| **A, 735 pairs, 1.5B** | **0.73 ± 0.04** | 0.76 ± 0.02 | 0.57 ± 0.10 |
+| **B, 735 pairs, 1.5B** | **0.67 ± 0.01** | 0.71 ± 0.01 | 0.48 ± 0.01 |
 
 - Fine-tuning lifts macro-F1 from 0.22 to about 0.6, and every 735-pair run beats the claim-only baseline.
-- A is ahead of B for every seed, by 0.04 on average, but the difference is within the noise: pooled 95% interval [−0.01, 0.08].
+- At 0.5B, A is ahead of B for every seed, by 0.04 on average, but the difference is within the noise: pooled 95% interval [−0.01, 0.08].
+- The 1.5B model is 0.11–0.13 higher for both approaches, and there A beats B by 0.06, pooled 95% interval [0.01, 0.11].
 - The spread comes from REFUTES, which the models often read as SUPPORTS, especially B.
-- B's evidence F1 on SUPPORTS / REFUTES pairs is 0.45, a little above TF-IDF top 3 (0.42).
+- B's evidence F1 on SUPPORTS / REFUTES pairs is 0.45 at 0.5B and 0.60 at 1.5B, against 0.42 for TF-IDF top 3.
+- Given the gold evidence, B stops missing evidence but is still no better than A on REFUTES: evidence-first doesn't help the model tell which way the evidence points.
 
 Details: [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb).
 
@@ -101,10 +106,16 @@ Settings (the defaults of `scifact_lora.train`):
 - 3 epochs, effective batch 16 (micro-batch 1 × 16 accumulation steps), fp32, `max_length` 2,048;
 - loss on the answer tokens only; after each epoch the model generates on validation, and the epoch with the best validation macro-F1 is kept.
 
-**A larger model, Qwen2.5-1.5B-Instruct:** does evidence-first help more at a larger size? The untuned 1.5B model in the same three modes (`--model 1.5b --name zeroshot_15b_...`), then A and B at 735 pairs with seeds 42, 43 and 44, with the same settings except gradient checkpointing, which gives the same results with less memory (8 GB instead of 24). About 40 minutes per run on an M3 Max:
+**A larger model, Qwen2.5-1.5B-Instruct:** does evidence-first help more at a larger size? The untuned 1.5B model in the same three modes (`--model 1.5b --name zeroshot_15b_...`), then A and B at 735 pairs with seeds 42, 43 and 44, with the same settings except gradient checkpointing, which gives the same results with less memory (9–10 GB instead of 24). 42–49 minutes per run on an M3 Max:
 
 ```bash
 uv run python scripts/prepare_comparison_runs.py --model 1.5b --tag v1_15b --sizes 735 --gradient_checkpointing --run
+```
+
+**Gold-evidence check** (validation only): is B held back by its own evidence? For each B adapter at 735 pairs, the evidence part of the answer is fixed and the model only chooses the verdict, once with B's own evidence (which reproduces its verdicts) and once with the gold sentences. About 2.5 minutes per 0.5B adapter and 7 per 1.5B adapter; results in `outputs/gold_evidence/`:
+
+```bash
+uv run python scripts/run_gold_evidence.py
 ```
 
 **Final evaluation on test**, once, for every system: the 3 baselines and, for each model size, the untuned model in its 3 modes and the adapters (10 for 0.5B, 6 for 1.5B). The script checks first that every adapter exists, that nothing has test results yet and that the code is committed, and it never overwrites a test result:
@@ -121,6 +132,7 @@ Each system's test predictions and metrics go next to its validation files, and 
 
 **Outputs:**
 - `outputs/runs/<name>/`: predictions, metrics, `train_log.jsonl` and `run_info.json` (settings, git commit, device, package versions, time, memory). Committed.
+- `outputs/gold_evidence/<name>/`: B's verdicts with its evidence fixed, from the gold-evidence check. Committed.
 - `outputs/adapters/<name>/`: trained adapters. Not committed; the final ones go on the Hugging Face Hub.
 - `figures/`: the figures used in the report, written by the notebook: PDF for the paper, PNG for viewing.
 
@@ -142,11 +154,11 @@ Each system's test predictions and metrics go next to its validation files, and 
 	- `evaluate.py`: metrics and bootstrap confidence intervals
 	- `baselines.py`: majority, claim only, TF-IDF evidence
 	- `results.py`: loading saved runs for the notebook
-- `scripts/`: `make_splits.py`, `prepare_comparison_runs.py`, `run_baselines.py`, `run_test_pass.py`
+- `scripts/`: `make_splits.py`, `prepare_comparison_runs.py`, `run_baselines.py`, `run_gold_evidence.py`, `run_test_pass.py`
 - `notebooks/analysis.ipynb`, in three parts:
 	- data: example lengths and the grouped split
-	- results: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute
-	- error analysis: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict
+	- results: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute, the 1.5B model
+	- error analysis: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict, B with gold evidence
 - `tests/`: unit tests
 
 ## Working on the code
