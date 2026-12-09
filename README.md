@@ -54,7 +54,6 @@ Without uv, `pip install -e . --group dev` (pip 25.1 or later, Python 3.12) also
 
 - **Grouped split:** a claim and its negation often share an abstract, so train and val are split by connected groups of claims and abstracts. No claim or abstract appears in both.
 - **Test set:** `claims_test.jsonl` has no public labels, so the official dev claims are our test set. Nothing looks at them until the final evaluation, which scores every system once.
-- `data/claims_train_topics.jsonl`: a topic label for each training claim, used only for the by-topic slice in the error analysis.
 
 ## Reproducing the experiments
 
@@ -141,7 +140,7 @@ Each system's test predictions and metrics go next to its validation files, and 
 - `notebooks/`
 	- `01_data.ipynb`: the data, example lengths and the grouped split
 	- `02_results.ipynb`: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute
-	- `03_error_analysis.ipynb`: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict, topics
+	- `03_error_analysis.ipynb`: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict
 - `tests/`: unit tests
 
 ## Working on the code
