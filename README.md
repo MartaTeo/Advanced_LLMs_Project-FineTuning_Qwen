@@ -102,20 +102,22 @@ Settings (the defaults of `scifact_lora.train`):
 - 3 epochs, effective batch 16 (micro-batch 1 × 16 accumulation steps), fp32, `max_length` 2,048;
 - loss on the answer tokens only; after each epoch the model generates on validation, and the epoch with the best validation macro-F1 is kept.
 
-**Final evaluation on test**, once. The `--final` flag guards against using the test set by accident:
+**Final evaluation on test**, once, for every system: the 3 baselines, the untuned model in its 3 modes and the 10 adapters. The script checks first that every adapter exists, that nothing has test results yet and that the code is committed, and it never overwrites a test result:
 
 ```bash
-uv run python scripts/run_baselines.py --split test --final
+uv run python scripts/run_test_pass.py --dry_run
 ```
 
 ```bash
-uv run python -m scifact_lora.predict --name v1_evidence_n735_s42_sample42 --format evidence --adapter outputs/adapters/v1_evidence_n735_s42_sample42 --split test --final
+uv run python scripts/run_test_pass.py --final
 ```
+
+Each system's test predictions and metrics go next to its validation files, and `outputs/runs/test_pass.json` records when and from which commit the pass ran. Rerun `notebooks/02_results.ipynb` afterwards to add the test columns and figures.
 
 **Outputs:**
 - `outputs/runs/<name>/`: predictions, metrics, `train_log.jsonl` and `run_info.json` (settings, git commit, device, package versions, time, memory). Committed.
 - `outputs/adapters/<name>/`: trained adapters. Not committed; the final ones go on the Hugging Face Hub.
-- `figures/`: the figures used in the report, written by the notebooks.
+- `figures/`: the figures used in the report, written by the notebooks: PDF for the paper, PNG for viewing.
 
 ## Model and prompt
 
@@ -135,7 +137,7 @@ uv run python -m scifact_lora.predict --name v1_evidence_n735_s42_sample42 --for
 	- `evaluate.py`: metrics and bootstrap confidence intervals
 	- `baselines.py`: majority, claim only, TF-IDF evidence
 	- `results.py`: loading saved runs for the notebooks
-- `scripts/`: `make_splits.py`, `prepare_comparison_runs.py`, `run_baselines.py`
+- `scripts/`: `make_splits.py`, `prepare_comparison_runs.py`, `run_baselines.py`, `run_test_pass.py`
 - `notebooks/`
 	- `01_data.ipynb`: the data, example lengths and the grouped split
 	- `02_results.ipynb`: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute

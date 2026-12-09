@@ -40,3 +40,10 @@ def available_splits() -> list[str]:
     """Validation always; test once the final evaluation has written test predictions for every run."""
     names = [name for *_, name in fine_tuned_runs()]
     return ["val"] + (["test"] if all((RUNS_DIR / n / "test_predictions.jsonl").exists() for n in names) else [])
+
+
+def save_figure(fig, name: str) -> None:
+    """figures/<name>.pdf for the report (vector) and figures/<name>.png for viewing anywhere."""
+    FIGURES_DIR.mkdir(exist_ok=True)
+    fig.savefig(FIGURES_DIR / f"{name}.pdf")
+    fig.savefig(FIGURES_DIR / f"{name}.png", dpi=200)

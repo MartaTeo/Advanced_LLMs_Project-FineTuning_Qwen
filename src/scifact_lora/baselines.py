@@ -49,3 +49,17 @@ def tfidf_top_k(corpus: dict[int, dict], pairs: list[dict], k: int = TOP_K) -> l
         sims = (vec.transform(p["sentences"]) @ vec.transform([p["claim"]]).T).toarray().ravel()
         records.append(_record(p, None, sorted(np.argsort(-sims)[:k].tolist())))
     return records
+
+
+def score_all(split: str) -> dict[str, tuple[list[dict], dict]]:
+    """Records and metrics of every baseline on a split, keyed by output folder name."""
+    from scifact_lora.data import load_corpus, load_split
+    from scifact_lora.evaluate import evidence_metrics, summarise
+
+    train, pairs = load_split("train"), load_split(split)
+    out = {}
+    for name, records in [("baseline_majority", majority(train, pairs)), ("baseline_claim_only", claim_only(train, pairs))]:
+        out[name] = (records, summarise(records, "verdict"))
+    records = tfidf_top_k(load_corpus(), pairs)
+    out["baseline_tfidf_top3"] = (records, {"evidence": evidence_metrics(records)})
+    return out
