@@ -1,0 +1,64 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 339,
+      "accuracy": 0.5309734513274337,
+      "macro_f1": 0.4693761469491806,
+      "f1_per_class": {
+        "SUPPORTS": 0.5944055944055944,
+        "REFUTES": 0.192,
+        "NOT_ENOUGH_INFO": 0.6217228464419475
+      },
+      "valid_rate": 1.0,
+      "predicted_share": {
+        "SUPPORTS": 0.4365781710914454,
+        "REFUTES": 0.1592920353982301,
+        "NOT_ENOUGH_INFO": 0.40412979351032446,
+        "INVALID": 0.0
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 85,
+          "REFUTES": 25,
+          "NOT_ENOUGH_INFO": 28,
+          "INVALID": 0
+        },
+        "REFUTES": {
+          "SUPPORTS": 33,
+          "REFUTES": 12,
+          "NOT_ENOUGH_INFO": 26,
+          "INVALID": 0
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 30,
+          "REFUTES": 17,
+          "NOT_ENOUGH_INFO": 83,
+          "INVALID": 0
+        }
+      }
+    }
+  },
+  "args": {
+    "split": "test",
+    "model": "0.5b",
+    "format": "verdict",
+    "mode": "generate",
+    "batch_size": 8,
+    "precision": "fp32",
+    "adapter": "outputs/adapters/v1_verdict_n500_s42_sample42"
+  },
+  "inference_seconds": 49.6,
+  "environment": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "git_commit": "07e3517875a337a66f2f88d31432c726cc990455",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 339,
+      "accuracy": 0.5634218289085545,
+      "macro_f1": 0.4912736535427828,
+      "f1_per_class": {
+        "SUPPORTS": 0.6649076517150396,
+        "REFUTES": 0.2692307692307692,
+        "NOT_ENOUGH_INFO": 0.5396825396825397
+      },
+      "valid_rate": 0.9823008849557522,
+      "predicted_share": {
+        "SUPPORTS": 0.7109144542772862,
+        "REFUTES": 0.09734513274336283,
+        "NOT_ENOUGH_INFO": 0.17404129793510326,
+        "INVALID": 0.017699115044247787
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 126,
+          "REFUTES": 6,
+          "NOT_ENOUGH_INFO": 4,
+          "INVALID": 2
+        },
+        "REFUTES": {
+          "SUPPORTS": 52,
+          "REFUTES": 14,
+          "NOT_ENOUGH_INFO": 4,
+          "INVALID": 1
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 63,
+          "REFUTES": 13,
+          "NOT_ENOUGH_INFO": 51,
+          "INVALID": 3
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.21719109746738297,
+      "sentence_recall": 0.773224043715847,
+      "sentence_f1": 0.3391252246854404,
+      "evidence_pairs_sentence_precision": 0.283851554663992,
+      "evidence_pairs_sentence_recall": 0.773224043715847,
+      "evidence_pairs_sentence_f1": 0.41526045487894353,
+      "label_and_rationale_accuracy": 0.37320574162679426
+    }
+  },
+  "args": {
+    "split": "test",
+    "model": "1.5b",
+    "format": "evidence",
+    "mode": "generate",
+    "batch_size": 8,
+    "precision": "fp32",
+    "adapter": null
+  },
+  "inference_seconds": 272.1,
+  "environment": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "git_commit": "07e3517875a337a66f2f88d31432c726cc990455",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}
