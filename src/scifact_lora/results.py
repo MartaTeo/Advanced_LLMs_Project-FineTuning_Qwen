@@ -9,22 +9,26 @@ from scifact_lora.data import REPO_ROOT
 RUNS_DIR = REPO_ROOT / "outputs/runs"
 FIGURES_DIR = REPO_ROOT / "figures"
 FORMAT = {"A": "verdict", "B": "evidence"}
-SIZES = (250, 500, 735)
+MODEL_SIZES = ("0.5b", "1.5b")
+SIZES = {"0.5b": (250, 500, 735), "1.5b": (735,)}  # training pairs per model size
 SEEDS = (42, 43, 44)  # training seeds at 735 pairs; 250 and 500 pairs use seed 42 only
+TAG = {"0.5b": "v1", "1.5b": "v1_15b"}
 ZERO_SHOT = {
     "Untuned, A's prompt": "zeroshot_verdict_generate",
     "Untuned, A's prompt, scored": "zeroshot_verdict_score",
     "Untuned, B's prompt": "zeroshot_evidence_generate",
 }
+ZERO_SHOT_15B = {label: name.replace("zeroshot_", "zeroshot_15b_") for label, name in ZERO_SHOT.items()}
 
 
-def run_name(approach: str, n_train: int, seed: int = 42) -> str:
-    return f"v1_{FORMAT[approach]}_n{n_train}_s{seed}_sample42"
+def run_name(approach: str, n_train: int, seed: int = 42, model: str = "0.5b") -> str:
+    return f"{TAG[model]}_{FORMAT[approach]}_n{n_train}_s{seed}_sample42"
 
 
-def fine_tuned_runs() -> list[tuple[str, int, int, str]]:
-    """(approach, training pairs, seed, run name) for the 10 fine-tuning runs."""
-    return [(a, n, s, run_name(a, n, s)) for a in FORMAT for n in SIZES for s in (SEEDS if n == 735 else (42,))]
+def fine_tuned_runs(model: str = "0.5b") -> list[tuple[str, int, int, str]]:
+    """(approach, training pairs, seed, run name): the 10 runs for 0.5B, the 6 for 1.5B."""
+    return [(a, n, s, run_name(a, n, s, model)) for a in FORMAT for n in SIZES[model]
+            for s in (SEEDS if n == 735 else (42,))]
 
 
 def load_records(name: str, split: str) -> list[dict]:

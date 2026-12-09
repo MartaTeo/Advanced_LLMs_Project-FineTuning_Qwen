@@ -7,6 +7,10 @@ training seed see the same pairs, and smaller samples are prefixes of larger one
     uv run python scripts/prepare_comparison_runs.py                                   # plan only
     uv run python scripts/prepare_comparison_runs.py --sizes 250 --seeds 42 --run      # pilot: 2 runs
     uv run python scripts/prepare_comparison_runs.py --skip_completed --run            # the rest
+
+The 1.5B experiment: A and B at 735 pairs, seeds 42 / 43 / 44, with gradient checkpointing:
+
+    uv run python scripts/prepare_comparison_runs.py --model 1.5b --tag v1_15b --sizes 735 --gradient_checkpointing --run
 """
 
 import argparse
@@ -27,13 +31,14 @@ SAMPLE_SEED = 42
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tag", default="v1")
+    parser.add_argument("--model", choices=["0.5b", "1.5b"], default="0.5b", help="Qwen2.5-Instruct size")
     parser.add_argument("--sizes", nargs="+", type=int, default=DEFAULT_SIZES)
     parser.add_argument("--seeds", nargs="+", type=int, default=DEFAULT_SEEDS)
     parser.add_argument("--multi_seed_sizes", nargs="+", type=int, default=None,
                         help="sizes trained with every seed; the others use only the first seed (default: the largest size)")
     parser.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
     parser.add_argument("--gradient_checkpointing", action="store_true",
-                        help="less memory, about 35%% slower; for machines that need it, not for reported runs")
+                        help="less memory, about 35%% slower, same results; needed for --model 1.5b on a 36 GB machine")
     parser.add_argument("--skip_completed", action="store_true", help="skip runs that already wrote run_info.json")
     parser.add_argument("--run", action="store_true", help="execute the prepared commands sequentially")
     args = parser.parse_args()
@@ -65,6 +70,8 @@ def main():
                     "--seed", str(seed), "--sample_seed", str(SAMPLE_SEED),
                     "--device", args.device,
                 ]
+                if args.model != "0.5b":
+                    command += ["--model", args.model]
                 if args.gradient_checkpointing:
                     command.append("--gradient_checkpointing")
                 command += ["--name", name]
@@ -82,7 +89,7 @@ def main():
     plan_folder.mkdir(parents=True, exist_ok=True)
     plan_path = plan_folder / f"{args.tag}.json"
     plan = {
-        "code_commit": commit, "tracked_code_dirty": bool(dirty), "sample_seed": SAMPLE_SEED, "device": args.device,
+        "code_commit": commit, "tracked_code_dirty": bool(dirty), "sample_seed": SAMPLE_SEED, "device": args.device, "model": args.model,
         "gradient_checkpointing": args.gradient_checkpointing, "runs": planned_runs, "skipped_completed": skipped,
     }
     plan_path.write_text(json.dumps(plan, indent=2) + "\n")

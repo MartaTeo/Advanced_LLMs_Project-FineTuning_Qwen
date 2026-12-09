@@ -1,7 +1,7 @@
 """The final evaluation: every system on the test set, once.
 
-Scores the 3 baselines, the untuned model in its 3 modes and the 10 fine-tuned adapters on the
-339 test pairs, with the same decoding settings as validation. Each system writes
+Scores the 3 baselines, and for each model size (0.5B and 1.5B) the untuned model in its 3 modes
+and its fine-tuned adapters (10 for 0.5B, 6 for 1.5B), on the 339 test pairs, with the same decoding settings as validation. Each system writes
 outputs/runs/<name>/test_predictions.jsonl and test_metrics.json, next to its validation files,
 and outputs/runs/test_pass.json records when and from which commit the pass ran.
 
@@ -23,9 +23,9 @@ from datetime import datetime, timezone
 from scifact_lora.baselines import score_all
 from scifact_lora.data import REPO_ROOT, load_split
 from scifact_lora.evaluate import evidence_metrics, summarise
-from scifact_lora.modeling import environment_info, get_device, load_model, load_tokenizer
+from scifact_lora.modeling import MODELS, environment_info, get_device, load_model, load_tokenizer
 from scifact_lora.predict import run_inference, write_jsonl
-from scifact_lora.results import FORMAT, RUNS_DIR, fine_tuned_runs
+from scifact_lora.results import FORMAT, MODEL_SIZES, RUNS_DIR, fine_tuned_runs
 
 BATCH_SIZE = 8  # as in validation during training and the untuned validation runs
 PRECISION = "fp32"
@@ -39,9 +39,13 @@ UNTUNED = [  # (output folder, format, mode)
 
 
 def model_systems() -> list[dict]:
-    systems = [{"name": name, "format": fmt, "mode": mode, "adapter": None} for name, fmt, mode in UNTUNED]
-    systems += [{"name": name, "format": FORMAT[a], "mode": "generate", "adapter": ADAPTERS_DIR / name}
-                for a, _, _, name in fine_tuned_runs()]
+    systems = []
+    for size in MODEL_SIZES:
+        prefix = "zeroshot_" if size == "0.5b" else "zeroshot_15b_"
+        systems += [{"name": name.replace("zeroshot_", prefix), "model": size, "format": fmt, "mode": mode, "adapter": None}
+                    for name, fmt, mode in UNTUNED]
+        systems += [{"name": name, "model": size, "format": FORMAT[a], "mode": "generate", "adapter": ADAPTERS_DIR / name}
+                    for a, _, _, name in fine_tuned_runs(size)]
     return systems
 
 
@@ -116,23 +120,27 @@ def main() -> None:
 
     pairs = load_split(split)[: args.check_on_val]
     device = get_device()
-    tokenizer = load_tokenizer()
     for s in [s for s in systems if s["name"] in todo]:
-        model = load_model(precision=PRECISION, device=device, adapter=str(s["adapter"]) if s["adapter"] else None)
+        model_name, model_revision = MODELS[s["model"]]
+        tokenizer = load_tokenizer(model_name, model_revision)
+        model = load_model(model_name, precision=PRECISION, device=device, revision=model_revision,
+                           adapter=str(s["adapter"]) if s["adapter"] else None)
         start = time.time()
         records = run_inference(model, tokenizer, pairs, s["format"], s["mode"], BATCH_SIZE)
         seconds = round(time.time() - start, 1)
         metrics = summarise(records, s["format"])
-        config = {"split": split, "format": s["format"], "mode": s["mode"], "batch_size": BATCH_SIZE, "precision": PRECISION,
+        config = {"split": split, "model": s["model"], "format": s["format"], "mode": s["mode"], "batch_size": BATCH_SIZE, "precision": PRECISION,
                   "adapter": str(s["adapter"].relative_to(REPO_ROOT)) if s["adapter"] else None}
         write(out_root / s["name"], split, records, metrics,
-              {"args": config, "inference_seconds": seconds, "environment": environment_info(device)})
+              {"args": config, "inference_seconds": seconds,
+               "environment": environment_info(device, model_name, model_revision)})
         lines.append(summary_line(s["name"], metrics) + f"  ({seconds:.0f}s)")
         print(lines[-1])
         del model
 
+    environment = {k: v for k, v in environment_info(device).items() if k not in ("model", "model_revision")}
     record = {"split": split, "started": started, "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "environment": environment_info(device), "systems": names, "resumed": bool(done)}
+              "models": MODELS, "environment": environment, "systems": names, "resumed": bool(done)}
     (out_root / f"{split}_pass.json" if check else out_root / "test_pass.json").write_text(json.dumps(record, indent=2) + "\n")
     print("done; now rerun notebooks/analysis.ipynb" if not check else f"check done: {out_root.relative_to(REPO_ROOT)}")
 

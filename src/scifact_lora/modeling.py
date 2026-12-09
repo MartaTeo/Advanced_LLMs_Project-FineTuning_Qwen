@@ -19,6 +19,11 @@ from scifact_lora.data import REPO_ROOT
 MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
 # Pinned: the chat template lives in the tokenizer files, so it is part of the prompt.
 MODEL_REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
+# Model sizes, each pinned to a revision. "0.5b" is the default and the main experiment.
+MODELS = {
+    "0.5b": (MODEL_NAME, MODEL_REVISION),
+    "1.5b": ("Qwen/Qwen2.5-1.5B-Instruct", "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"),
+}
 DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}
 
 
@@ -146,7 +151,7 @@ class PeakMemory:
         return {"tensors_gb": round(self.tensors / 1024**3, 2), "total_gb": round(self.total / 1024**3, 2)}
 
 
-def environment_info(device: torch.device) -> dict:
+def environment_info(device: torch.device, name: str = MODEL_NAME, revision: str = MODEL_REVISION) -> dict:
     """What produced a result: code version, hardware and package versions."""
     import peft
     import transformers
@@ -158,8 +163,8 @@ def environment_info(device: torch.device) -> dict:
             return "unknown"
 
     return {
-        "model": MODEL_NAME,
-        "model_revision": MODEL_REVISION,
+        "model": name,
+        "model_revision": revision,
         "git_commit": git("rev-parse", "HEAD"),
         "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
         "device": device.type,

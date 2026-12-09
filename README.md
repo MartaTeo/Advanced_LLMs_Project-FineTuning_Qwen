@@ -101,7 +101,13 @@ Settings (the defaults of `scifact_lora.train`):
 - 3 epochs, effective batch 16 (micro-batch 1 × 16 accumulation steps), fp32, `max_length` 2,048;
 - loss on the answer tokens only; after each epoch the model generates on validation, and the epoch with the best validation macro-F1 is kept.
 
-**Final evaluation on test**, once, for every system: the 3 baselines, the untuned model in its 3 modes and the 10 adapters. The script checks first that every adapter exists, that nothing has test results yet and that the code is committed, and it never overwrites a test result:
+**A larger model, Qwen2.5-1.5B-Instruct:** does evidence-first help more at a larger size? The untuned 1.5B model in the same three modes (`--model 1.5b --name zeroshot_15b_...`), then A and B at 735 pairs with seeds 42, 43 and 44, with the same settings except gradient checkpointing, which gives the same results with less memory (8 GB instead of 24). About 40 minutes per run on an M3 Max:
+
+```bash
+uv run python scripts/prepare_comparison_runs.py --model 1.5b --tag v1_15b --sizes 735 --gradient_checkpointing --run
+```
+
+**Final evaluation on test**, once, for every system: the 3 baselines and, for each model size, the untuned model in its 3 modes and the adapters (10 for 0.5B, 6 for 1.5B). The script checks first that every adapter exists, that nothing has test results yet and that the code is committed, and it never overwrites a test result:
 
 ```bash
 uv run python scripts/run_test_pass.py --dry_run
@@ -120,7 +126,7 @@ Each system's test predictions and metrics go next to its validation files, and 
 
 ## Model and prompt
 
-- `Qwen/Qwen2.5-0.5B-Instruct` at a pinned revision.
+- `Qwen/Qwen2.5-0.5B-Instruct` for the main experiment and `Qwen/Qwen2.5-1.5B-Instruct` for the size comparison, each at a pinned revision (`scifact_lora.modeling.MODELS`).
 - **Prompt**: a chat conversation rendered with the model's chat template. The system message states the task; the user message gives the claim, the numbered abstract and the output format. A and B differ only in the last line of the user message.
 - **Targets** end with `<|im_end|>`, where generation stops.
 - **Decoding** is plain greedy. The checkpoint's `generation_config.json` sets sampling and a repetition penalty of 1.1, so `generate()` sets every option itself.

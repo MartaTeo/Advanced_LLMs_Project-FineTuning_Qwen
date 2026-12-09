@@ -28,7 +28,7 @@ from transformers import AutoModelForCausalLM
 from scifact_lora.data import REPO_ROOT, load_split
 from scifact_lora.evaluate import summarise
 from scifact_lora.modeling import (
-    DTYPES, MODEL_NAME, MODEL_REVISION, PeakMemory, encode, environment_info, get_device, load_tokenizer, set_seed,
+    DTYPES, MODELS, PeakMemory, encode, environment_info, get_device, load_tokenizer, set_seed,
 )
 from scifact_lora.predict import run_inference, write_jsonl
 from scifact_lora.prompts import FORMATS, build_prompt, build_target
@@ -39,6 +39,7 @@ IGNORE = -100
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--format", required=True, choices=FORMATS)
+    parser.add_argument("--model", default="0.5b", choices=list(MODELS), help="Qwen2.5-Instruct size")
     parser.add_argument("--n_train", type=int, default=None, help="first N of the seeded shuffle (nested subsets); default all")
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--lr", type=float, default=2e-4)
@@ -144,7 +145,8 @@ def main() -> None:
 
     set_seed(args.seed)
     device = get_device() if args.device == "auto" else torch.device(args.device)
-    tokenizer = load_tokenizer()
+    model_name, model_revision = MODELS[args.model]
+    tokenizer = load_tokenizer(model_name, model_revision)
 
     sample_seed = args.seed if args.sample_seed is None else args.sample_seed
     train_pairs = training_subset(load_split("train"), args.n_train, sample_seed)
@@ -163,7 +165,7 @@ def main() -> None:
     if too_long:
         raise SystemExit(f"{too_long} training examples exceed max_length={args.max_length}")
 
-    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, revision=MODEL_REVISION, dtype=DTYPES[args.precision])
+    model = AutoModelForCausalLM.from_pretrained(model_name, revision=model_revision, dtype=DTYPES[args.precision])
     model.config.use_cache = False
     if args.gradient_checkpointing:
         model.activation_checkpointing_enable(activation_checkpointing_kwargs={"use_reentrant": False})
@@ -244,8 +246,8 @@ def main() -> None:
 
     run_info = {
         "name": name,
-        "model": MODEL_NAME,
-        "model_revision": MODEL_REVISION,
+        "model": model_name,
+        "model_revision": model_revision,
         "config": vars(args),
         "n_train_pairs": len(examples),
         "training_sample_seed": sample_seed,
@@ -261,7 +263,7 @@ def main() -> None:
         "total_seconds": round(time.time() - run_start, 1),
         "peak_memory": memory.report(),
         "adapter_dir": str(adapter_dir.relative_to(REPO_ROOT)),
-        "environment": environment_info(device),
+        "environment": environment_info(device, model_name, model_revision),
     }
     (run_dir / "run_info.json").write_text(json.dumps(run_info, indent=2) + "\n")
     mem = memory.report()
