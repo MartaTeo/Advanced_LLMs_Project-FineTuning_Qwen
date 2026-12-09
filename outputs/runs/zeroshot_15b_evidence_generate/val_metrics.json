@@ -1,0 +1,77 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 184,
+      "accuracy": 0.5163043478260869,
+      "macro_f1": 0.43485923704814256,
+      "f1_per_class": {
+        "SUPPORTS": 0.6376811594202898,
+        "REFUTES": 0.20689655172413793,
+        "NOT_ENOUGH_INFO": 0.46
+      },
+      "valid_rate": 0.9836956521739131,
+      "predicted_share": {
+        "SUPPORTS": 0.7228260869565217,
+        "REFUTES": 0.10326086956521739,
+        "NOT_ENOUGH_INFO": 0.15760869565217392,
+        "INVALID": 0.016304347826086956
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 66,
+          "REFUTES": 4,
+          "NOT_ENOUGH_INFO": 3,
+          "INVALID": 1
+        },
+        "REFUTES": {
+          "SUPPORTS": 29,
+          "REFUTES": 6,
+          "NOT_ENOUGH_INFO": 3,
+          "INVALID": 1
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 38,
+          "REFUTES": 9,
+          "NOT_ENOUGH_INFO": 23,
+          "INVALID": 1
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.211340206185567,
+      "sentence_recall": 0.7557603686635944,
+      "sentence_f1": 0.3303121852970795,
+      "evidence_pairs_sentence_precision": 0.29443447037701975,
+      "evidence_pairs_sentence_recall": 0.7557603686635944,
+      "evidence_pairs_sentence_f1": 0.42377260981912146,
+      "label_and_rationale_accuracy": 0.39823008849557523
+    }
+  },
+  "args": {
+    "name": "zeroshot_15b_evidence_generate",
+    "format": "evidence",
+    "mode": "generate",
+    "split": "val",
+    "final": false,
+    "model": "1.5b",
+    "adapter": null,
+    "limit": null,
+    "batch_size": 8,
+    "precision": "fp32",
+    "out_root": "outputs/runs"
+  },
+  "inference_seconds": 158.8,
+  "environment": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "git_commit": "7840deffe88a0ab6c4bfcd28a55a99105215c62c",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}
