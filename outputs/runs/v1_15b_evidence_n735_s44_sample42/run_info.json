@@ -1,0 +1,88 @@
+{
+  "name": "v1_15b_evidence_n735_s44_sample42",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "config": {
+    "format": "evidence",
+    "model": "1.5b",
+    "n_train": 735,
+    "epochs": 3,
+    "lr": 0.0002,
+    "batch_size": 1,
+    "grad_accum": 16,
+    "warmup_ratio": 0.06,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": "q_proj,k_proj,v_proj,o_proj",
+    "max_length": 2048,
+    "precision": "fp32",
+    "gradient_checkpointing": true,
+    "seed": 44,
+    "sample_seed": 42,
+    "device": "auto",
+    "val_limit": null,
+    "eval_batch_size": 8,
+    "name": "v1_15b_evidence_n735_s44_sample42",
+    "out_root": "outputs",
+    "smoke": false
+  },
+  "n_train_pairs": 735,
+  "training_sample_seed": 42,
+  "training_sample_sha256": "e78b4ed53696709fa953e86c7e55629fa0a554a4c873506290e2335f42413b64",
+  "training_sample_file": "train_sample.json",
+  "n_val_pairs": 184,
+  "trainable_parameters": 4358144,
+  "total_parameters": 1548072448,
+  "optimiser_steps": 138,
+  "best_epoch": 3,
+  "best_val_macro_f1": 0.6686717573113086,
+  "epochs": [
+    {
+      "epoch": 1,
+      "val_macro_f1": 0.6662181580829891,
+      "val_accuracy": 0.7010869565217391,
+      "val_valid_rate": 1.0,
+      "train_seconds": 834.8,
+      "eval_seconds": 116.1,
+      "val_evidence_f1": 0.5377358490566037
+    },
+    {
+      "epoch": 2,
+      "val_macro_f1": 0.6499314357482474,
+      "val_accuracy": 0.6902173913043478,
+      "val_valid_rate": 1.0,
+      "train_seconds": 846.7,
+      "eval_seconds": 131.9,
+      "val_evidence_f1": 0.5745140388768898
+    },
+    {
+      "epoch": 3,
+      "val_macro_f1": 0.6686717573113086,
+      "val_accuracy": 0.7065217391304348,
+      "val_valid_rate": 1.0,
+      "train_seconds": 908.4,
+      "eval_seconds": 121.5,
+      "val_evidence_f1": 0.5771144278606966
+    }
+  ],
+  "total_seconds": 2960.4,
+  "peak_memory": {
+    "tensors_gb": 5.88,
+    "total_gb": 10.07
+  },
+  "adapter_dir": "outputs/adapters/v1_15b_evidence_n735_s44_sample42",
+  "environment": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "git_commit": "a4cc412c67a443de22c6e200861a83a8eb4ad5ee",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}
