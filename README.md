@@ -26,7 +26,7 @@ Macro-F1 is the main metric. Rows at 735 pairs are the mean ± SD over training 
 - The spread comes from REFUTES, which the models often read as SUPPORTS, especially B.
 - B's evidence F1 on SUPPORTS / REFUTES pairs is 0.45, a little above TF-IDF top 3 (0.42).
 
-Details: [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb) and [`notebooks/03_error_analysis.ipynb`](notebooks/03_error_analysis.ipynb).
+Details: [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb).
 
 ## Setup
 
@@ -36,7 +36,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then from
 uv sync
 ```
 
-This creates `.venv` with Python 3.12 and the exact versions in `uv.lock`, on macOS (Apple GPU through MPS) or Linux with an NVIDIA GPU. Run everything through `uv run`. For notebooks, use `.venv` as the kernel.
+This creates `.venv` with Python 3.12 and the exact versions in `uv.lock`, on macOS (Apple GPU through MPS) or Linux with an NVIDIA GPU. Run everything through `uv run`. For the notebook, use `.venv` as the kernel.
 
 Without uv, `pip install -e . --group dev` (pip 25.1 or later, Python 3.12) also works. It installs compatible versions from `pyproject.toml` rather than the exact locked ones; the `dev` group adds the tests and notebook tools.
 
@@ -111,12 +111,12 @@ uv run python scripts/run_test_pass.py --dry_run
 uv run python scripts/run_test_pass.py --final
 ```
 
-Each system's test predictions and metrics go next to its validation files, and `outputs/runs/test_pass.json` records when and from which commit the pass ran. Rerun `notebooks/02_results.ipynb` afterwards to add the test columns and figures.
+Each system's test predictions and metrics go next to its validation files, and `outputs/runs/test_pass.json` records when and from which commit the pass ran. Rerun `notebooks/analysis.ipynb` afterwards to add the test columns and figures, with `SPLIT = "test"` in its error analysis.
 
 **Outputs:**
 - `outputs/runs/<name>/`: predictions, metrics, `train_log.jsonl` and `run_info.json` (settings, git commit, device, package versions, time, memory). Committed.
 - `outputs/adapters/<name>/`: trained adapters. Not committed; the final ones go on the Hugging Face Hub.
-- `figures/`: the figures used in the report, written by the notebooks: PDF for the paper, PNG for viewing.
+- `figures/`: the figures used in the report, written by the notebook: PDF for the paper, PNG for viewing.
 
 ## Model and prompt
 
@@ -135,12 +135,12 @@ Each system's test predictions and metrics go next to its validation files, and 
 	- `predict.py`: predictions for a split
 	- `evaluate.py`: metrics and bootstrap confidence intervals
 	- `baselines.py`: majority, claim only, TF-IDF evidence
-	- `results.py`: loading saved runs for the notebooks
+	- `results.py`: loading saved runs for the notebook
 - `scripts/`: `make_splits.py`, `prepare_comparison_runs.py`, `run_baselines.py`, `run_test_pass.py`
-- `notebooks/`
-	- `01_data.ipynb`: the data, example lengths and the grouped split
-	- `02_results.ipynb`: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute
-	- `03_error_analysis.ipynb`: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict
+- `notebooks/analysis.ipynb`, in three parts:
+	- data: example lengths and the grouped split
+	- results: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute
+	- error analysis: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict
 - `tests/`: unit tests
 
 ## Working on the code

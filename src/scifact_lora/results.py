@@ -1,4 +1,4 @@
-"""Load the saved runs in outputs/runs for the analysis notebooks."""
+"""Load the saved runs in outputs/runs for the analysis notebook."""
 
 from __future__ import annotations
 

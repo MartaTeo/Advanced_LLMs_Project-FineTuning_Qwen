@@ -11,7 +11,7 @@ and outputs/runs/test_pass.json records when and from which commit the pass ran.
 
 Before it opens the test set it checks that every adapter exists, that no system already has test
 results and that the code has no uncommitted changes. It never overwrites a test result: after a
-crash, --resume skips the systems that finished. Rerun notebooks/02_results.ipynb afterwards.
+crash, --resume skips the systems that finished. Rerun notebooks/analysis.ipynb afterwards.
 """
 
 import argparse
@@ -134,7 +134,7 @@ def main() -> None:
     record = {"split": split, "started": started, "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "environment": environment_info(device), "systems": names, "resumed": bool(done)}
     (out_root / f"{split}_pass.json" if check else out_root / "test_pass.json").write_text(json.dumps(record, indent=2) + "\n")
-    print("done; now rerun notebooks/02_results.ipynb" if not check else f"check done: {out_root.relative_to(REPO_ROOT)}")
+    print("done; now rerun notebooks/analysis.ipynb" if not check else f"check done: {out_root.relative_to(REPO_ROOT)}")
 
 
 if __name__ == "__main__":
