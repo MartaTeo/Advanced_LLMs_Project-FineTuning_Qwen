@@ -9,24 +9,20 @@ Given a claim and one abstract with numbered sentences, the model decides whethe
 
 ## Results (validation, 184 pairs)
 
-Macro-F1 is the main metric. A predicts the verdict only; B lists the evidence sentences, then the verdict. Fine-tuned rows at 735 training pairs are the mean ± SD over seeds 42, 43 and 44; 250 and 500 pairs use seed 42 only. Test results are pending: the test set is scored once, after every choice is fixed.
+Macro-F1 is the main metric. A predicts the verdict only; B lists the evidence sentences, then the verdict. Both are fine-tuned on all 735 training pairs, and their rows are the mean ± SD over seeds 42, 43 and 44. Test results are pending: the test set is scored once, after every choice is fixed.
 
-| Model | System | Training pairs | Macro-F1 | Accuracy | REFUTES F1 |
-|---|---|---|---|---|---|
-| Baseline | Majority class | 735 | 0.19 | 0.40 | 0.00 |
-| Baseline | Claim only (TF-IDF + logistic regression, never sees the abstract) | 735 | 0.48 | 0.49 | 0.37 |
-| Qwen2.5-0.5B | Untuned, A's prompt | none | 0.22 | 0.40 | 0.09 |
-| Qwen2.5-0.5B | Untuned, B's prompt | none | 0.12 | 0.21 | 0.35 |
-| Qwen2.5-0.5B | A, fine-tuned | 250 | 0.50 | 0.52 | 0.38 |
-| Qwen2.5-0.5B | A, fine-tuned | 500 | 0.56 | 0.58 | 0.42 |
-| Qwen2.5-0.5B | **A, fine-tuned** | **735** | **0.60 ± 0.04** | 0.65 ± 0.05 | 0.42 ± 0.18 |
-| Qwen2.5-0.5B | B, fine-tuned | 250 | 0.41 | 0.49 | 0.16 |
-| Qwen2.5-0.5B | B, fine-tuned | 500 | 0.58 | 0.60 | 0.44 |
-| Qwen2.5-0.5B | **B, fine-tuned** | **735** | **0.56 ± 0.04** | 0.64 ± 0.01 | 0.29 ± 0.18 |
-| Qwen2.5-1.5B | Untuned, A's prompt | none | 0.24 | 0.41 | 0.14 |
-| Qwen2.5-1.5B | Untuned, B's prompt | none | 0.43 | 0.52 | 0.21 |
-| Qwen2.5-1.5B | **A, fine-tuned** | **735** | **0.73 ± 0.04** | 0.76 ± 0.02 | 0.57 ± 0.10 |
-| Qwen2.5-1.5B | **B, fine-tuned** | **735** | **0.67 ± 0.01** | 0.71 ± 0.01 | 0.48 ± 0.01 |
+| Model | System | Macro-F1 | Accuracy | REFUTES F1 |
+|---|---|---|---|---|
+| Baseline | Majority class | 0.19 | 0.40 | 0.00 |
+| Baseline | Claim only (TF-IDF + logistic regression, never sees the abstract) | 0.48 | 0.49 | 0.37 |
+| Qwen2.5-0.5B | Untuned | 0.22 | 0.40 | 0.09 |
+| Qwen2.5-0.5B | **A, fine-tuned** | **0.60 ± 0.04** | 0.65 ± 0.05 | 0.42 ± 0.18 |
+| Qwen2.5-0.5B | **B, fine-tuned** | **0.56 ± 0.04** | 0.64 ± 0.01 | 0.29 ± 0.18 |
+| Qwen2.5-1.5B | Untuned | 0.24 | 0.41 | 0.14 |
+| Qwen2.5-1.5B | **A, fine-tuned** | **0.73 ± 0.04** | 0.76 ± 0.02 | 0.57 ± 0.10 |
+| Qwen2.5-1.5B | **B, fine-tuned** | **0.67 ± 0.01** | 0.71 ± 0.01 | 0.48 ± 0.01 |
+
+The untuned rows use A's prompt. Smaller training sets (250 and 500 pairs) and the untuned model with B's prompt are in the notebook.
 
 - Fine-tuning lifts the 0.5B model's macro-F1 from 0.22 to about 0.6, and every 735-pair run beats the claim-only baseline.
 - At 0.5B, A is ahead of B for every seed, by 0.04 on average, but the difference is within the noise: pooled 95% interval [−0.01, 0.08].
