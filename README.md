@@ -7,29 +7,29 @@ Given a claim and one abstract with numbered sentences, the model decides whethe
 - **A, verdict only**: the target is `{"verdict": "REFUTES"}`
 - **B, evidence then verdict**: the target is `{"evidence": [4, 7], "verdict": "REFUTES"}` (sentence numbers from 0)
 
-## Results (validation, 184 pairs)
+## Results (test, 339 pairs)
 
-Macro-F1 is the main metric. A predicts the verdict only; B lists the evidence sentences, then the verdict. Both are fine-tuned on all 735 training pairs, and their rows are the mean ± SD over seeds 42, 43 and 44. Test results are pending: the test set is scored once, after every choice is fixed.
+Macro-F1 is the main metric. A predicts the verdict only; B lists the evidence sentences, then the verdict. Both are fine-tuned on all 735 training pairs, and their rows are the mean ± SD over seeds 42, 43 and 44. The test set was scored once, after every choice was fixed; validation macro-F1 (184 pairs) is shown for comparison.
 
-| Model | System | Macro-F1 | Accuracy | REFUTES F1 |
-|---|---|---|---|---|
-| Baseline | Majority class | 0.19 | 0.40 | 0.00 |
-| Baseline | Claim only (TF-IDF + logistic regression, never sees the abstract) | 0.48 | 0.49 | 0.37 |
-| Qwen2.5-0.5B | Untuned | 0.22 | 0.40 | 0.09 |
-| Qwen2.5-0.5B | **A, fine-tuned** | **0.60 ± 0.04** | 0.65 ± 0.05 | 0.42 ± 0.18 |
-| Qwen2.5-0.5B | **B, fine-tuned** | **0.56 ± 0.04** | 0.64 ± 0.01 | 0.29 ± 0.18 |
-| Qwen2.5-1.5B | Untuned | 0.24 | 0.41 | 0.14 |
-| Qwen2.5-1.5B | **A, fine-tuned** | **0.73 ± 0.04** | 0.76 ± 0.02 | 0.57 ± 0.10 |
-| Qwen2.5-1.5B | **B, fine-tuned** | **0.67 ± 0.01** | 0.71 ± 0.01 | 0.48 ± 0.01 |
+| Model | System | Macro-F1 | Accuracy | REFUTES F1 | Validation macro-F1 |
+|---|---|---|---|---|---|
+| Baseline | Majority class | 0.19 | 0.41 | 0.00 | 0.19 |
+| Baseline | Claim only (TF-IDF + logistic regression, never sees the abstract) | 0.43 | 0.46 | 0.24 | 0.48 |
+| Qwen2.5-0.5B | Untuned | 0.21 | 0.40 | 0.05 | 0.22 |
+| Qwen2.5-0.5B | **A, fine-tuned** | **0.52 ± 0.03** | 0.60 ± 0.07 | 0.24 ± 0.12 | 0.60 ± 0.04 |
+| Qwen2.5-0.5B | **B, fine-tuned** | **0.51 ± 0.01** | 0.62 ± 0.03 | 0.12 ± 0.04 | 0.56 ± 0.04 |
+| Qwen2.5-1.5B | Untuned | 0.25 | 0.42 | 0.18 | 0.24 |
+| Qwen2.5-1.5B | **A, fine-tuned** | **0.67 ± 0.03** | 0.72 ± 0.01 | 0.44 ± 0.08 | 0.73 ± 0.04 |
+| Qwen2.5-1.5B | **B, fine-tuned** | **0.67 ± 0.01** | 0.71 ± 0.00 | 0.44 ± 0.03 | 0.67 ± 0.01 |
 
 The untuned rows use A's prompt. Smaller training sets (250 and 500 pairs) and the untuned model with B's prompt are in the notebook.
 
-- Fine-tuning lifts the 0.5B model's macro-F1 from 0.22 to about 0.6, and every 735-pair run beats the claim-only baseline.
-- At 0.5B, A is ahead of B for every seed, by 0.04 on average, but the difference is within the noise: pooled 95% interval [−0.01, 0.08].
-- The 1.5B model is 0.11–0.13 higher for both approaches, and there A beats B by 0.06, pooled 95% interval [0.01, 0.11].
-- The spread comes from REFUTES, which the models often read as SUPPORTS, especially B.
-- B's evidence F1 on SUPPORTS / REFUTES pairs is 0.45 at 0.5B and 0.60 at 1.5B, against 0.42 for TF-IDF top 3.
-- Given the gold evidence, B stops missing evidence but is still no better than A on REFUTES: evidence-first doesn't help the model tell which way the evidence points.
+- Fine-tuning lifts the 0.5B model from 0.21 to about 0.52, and every 735-pair run beats the claim-only baseline.
+- The 1.5B model scores about 0.15 higher, for both approaches.
+- A and B are level at both sizes: A − B is 0.02, 95% interval [−0.02, 0.06], at 0.5B and 0.01 [−0.03, 0.05] at 1.5B. A's 1.5B lead on validation (0.06) did not hold on test.
+- REFUTES is the hard class: the models often read it as SUPPORTS, especially B at 0.5B.
+- B's evidence F1 on SUPPORTS / REFUTES pairs is 0.50 at 0.5B and 0.61 at 1.5B, against 0.42 for TF-IDF top 3.
+- On validation, B given the gold evidence stops missing evidence but is still no better than A on REFUTES: evidence-first doesn't help the model tell which way the evidence points.
 
 Details: [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb).
 
@@ -128,7 +128,7 @@ uv run python scripts/run_test_pass.py --dry_run
 uv run python scripts/run_test_pass.py --final
 ```
 
-Each system's test predictions and metrics go next to its validation files, and `outputs/runs/test_pass.json` records when and from which commit the pass ran. Rerun `notebooks/analysis.ipynb` afterwards to add the test columns and figures, with `SPLIT = "test"` in its error analysis.
+Each system's test predictions and metrics go next to its validation files, and `outputs/runs/test_pass.json` records when and from which commit the pass ran. Rerun `notebooks/analysis.ipynb` afterwards to add the test columns and figures, with `SPLIT = "test"` in its error analysis. The pass ran on 9 December 2026 from commit `07e3517`.
 
 **Outputs:**
 - `outputs/runs/<name>/`: predictions, metrics, `train_log.jsonl` and `run_info.json` (settings, git commit, device, package versions, time, memory). Committed.
