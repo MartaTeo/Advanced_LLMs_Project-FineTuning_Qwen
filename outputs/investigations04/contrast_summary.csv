@@ -1,7 +1,0 @@
-approach,seed,contrast_pairs,same_answer_pairs,both_correct
-A: verdict only,42,13,10,0
-A: verdict only,43,13,6,3
-A: verdict only,44,13,10,1
-B: evidence first,42,13,13,0
-B: evidence first,43,13,10,1
-B: evidence first,44,13,11,1

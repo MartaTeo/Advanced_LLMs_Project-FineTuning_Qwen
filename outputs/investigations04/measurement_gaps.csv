@@ -1,5 +1,0 @@
-measurement,available,next_action
-Verdict loss separate from evidence loss,False,Add component-loss logging in a future training run.
-Per-class scores and predictions for every epoch,False,Save epoch validation predictions before analysing class-specific overfitting.
-New verdict after giving the model gold evidence,False,"A separate, labelled gold-evidence diagnostic would require inference and suitable adapters."
-Alternative learning rate or LoRA rank,False,Requires controlled training runs; a constant used once is not a validated optimum.

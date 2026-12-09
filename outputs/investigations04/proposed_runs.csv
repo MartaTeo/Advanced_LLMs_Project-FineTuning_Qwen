@@ -1,7 +1,0 @@
-run_name,approach,seed,candidate_lr,status,command
-invest04_lr1e4_verdict_n735_s42_sample42,A: verdict only,42,0.0001,Proposed; not run,uv run python -m scifact_lora.train --format verdict --n_train 735 --seed 42 --sample_seed 42 --lr 0.0001 --name invest04_lr1e4_verdict_n735_s42_sample42
-invest04_lr1e4_verdict_n735_s43_sample42,A: verdict only,43,0.0001,Proposed; not run,uv run python -m scifact_lora.train --format verdict --n_train 735 --seed 43 --sample_seed 42 --lr 0.0001 --name invest04_lr1e4_verdict_n735_s43_sample42
-invest04_lr1e4_verdict_n735_s44_sample42,A: verdict only,44,0.0001,Proposed; not run,uv run python -m scifact_lora.train --format verdict --n_train 735 --seed 44 --sample_seed 42 --lr 0.0001 --name invest04_lr1e4_verdict_n735_s44_sample42
-invest04_lr1e4_evidence_n735_s42_sample42,B: evidence first,42,0.0001,Proposed; not run,uv run python -m scifact_lora.train --format evidence --n_train 735 --seed 42 --sample_seed 42 --lr 0.0001 --name invest04_lr1e4_evidence_n735_s42_sample42
-invest04_lr1e4_evidence_n735_s43_sample42,B: evidence first,43,0.0001,Proposed; not run,uv run python -m scifact_lora.train --format evidence --n_train 735 --seed 43 --sample_seed 42 --lr 0.0001 --name invest04_lr1e4_evidence_n735_s43_sample42
-invest04_lr1e4_evidence_n735_s44_sample42,B: evidence first,44,0.0001,Proposed; not run,uv run python -m scifact_lora.train --format evidence --n_train 735 --seed 44 --sample_seed 42 --lr 0.0001 --name invest04_lr1e4_evidence_n735_s44_sample42

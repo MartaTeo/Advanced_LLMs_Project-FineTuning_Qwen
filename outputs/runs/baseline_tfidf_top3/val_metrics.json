@@ -1,0 +1,13 @@
+{
+  "metrics": {
+    "evidence": {
+      "sentence_precision": 0.213768115942029,
+      "sentence_recall": 0.543778801843318,
+      "sentence_f1": 0.3068920676202861,
+      "evidence_pairs_sentence_precision": 0.3480825958702065,
+      "evidence_pairs_sentence_recall": 0.543778801843318,
+      "evidence_pairs_sentence_f1": 0.42446043165467623,
+      "label_and_rationale_accuracy": 0.0
+    }
+  }
+}

@@ -51,10 +51,7 @@ def verdict_metrics(records: list[dict]) -> dict:
     }
 
 
-def evidence_metrics(records: list[dict]) -> dict:
-    """Sentence-level precision / recall / F1 over all pairs (evidence predicted for a
-    NOT_ENOUGH_INFO pair counts as a false positive), and the paper's label + rationale
-    criterion on the SUPPORTS / REFUTES pairs."""
+def _sentence_prf(records: list[dict]) -> tuple[float, float, float]:
     tp = n_pred = n_gold = 0
     for r in records:
         pred = set(r["pred_evidence"] or [])
@@ -65,8 +62,20 @@ def evidence_metrics(records: list[dict]) -> dict:
     precision = tp / n_pred if n_pred else 0.0
     recall = tp / n_gold if n_gold else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return precision, recall, f1
 
+
+def evidence_metrics(records: list[dict]) -> dict:
+    """Sentence-level precision / recall / F1 in two scopes, and the paper's label + rationale
+    criterion on the SUPPORTS / REFUTES pairs.
+
+    sentence_*                  all pairs: evidence predicted for a NOT_ENOUGH_INFO pair is a false positive
+    evidence_pairs_sentence_*   SUPPORTS / REFUTES pairs only: selection quality alone, the scope of
+                                the TF-IDF baseline, which cannot abstain
+    """
     evidence_pairs = [r for r in records if r["gold_verdict"] != "NOT_ENOUGH_INFO"]
+    precision, recall, f1 = _sentence_prf(records)
+    ev_precision, ev_recall, ev_f1 = _sentence_prf(evidence_pairs)
     correct = 0
     for r in evidence_pairs:
         pred = set((r["pred_evidence"] or [])[:MAX_RATIONALE_SENTENCES])
@@ -76,6 +85,9 @@ def evidence_metrics(records: list[dict]) -> dict:
         "sentence_precision": precision,
         "sentence_recall": recall,
         "sentence_f1": f1,
+        "evidence_pairs_sentence_precision": ev_precision,
+        "evidence_pairs_sentence_recall": ev_recall,
+        "evidence_pairs_sentence_f1": ev_f1,
         "label_and_rationale_accuracy": correct / len(evidence_pairs) if evidence_pairs else 0.0,
     }
 

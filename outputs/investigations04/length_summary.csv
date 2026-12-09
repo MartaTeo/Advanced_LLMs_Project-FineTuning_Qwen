@@ -1,3 +1,0 @@
-approach,max_complete_tokens,mean_target_tokens,mean_verdict_token_share,over_limit
-A: verdict only,1629,10.175510204081633,0.3081866281866282,0
-B: evidence first,1673,18.06122448979592,0.18242103707789342,0
