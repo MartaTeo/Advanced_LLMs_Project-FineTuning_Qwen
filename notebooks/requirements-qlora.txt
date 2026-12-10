@@ -1,0 +1,14 @@
+# Linux NVIDIA GPU runtime, Python 3.10–3.12.
+# Keep a suitable CUDA-enabled PyTorch build (Colab supplies one).
+torch>=2.6,<3
+transformers==4.57.3
+peft==0.18.0
+accelerate==1.12.0
+bitsandbytes==0.49.0
+numpy>=1.26,<3
+pandas>=2.2,<3
+scikit-learn>=1.5,<2
+matplotlib>=3.8,<4
+ipython>=8,<10
+ipykernel>=6,<8
+nbformat>=5.10,<6
