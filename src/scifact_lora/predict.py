@@ -1,9 +1,9 @@
-"""Predict verdicts (and evidence) for a split, with the base model or a trained adapter.
+"""Predict verdicts (and evidence) for a split, with the untuned model or a trained adapter.
 
-Base model on validation:
-    uv run python -m scifact_lora.predict --name base_verdict_generate --format verdict
-    uv run python -m scifact_lora.predict --name base_verdict_score --format verdict --mode score
-    uv run python -m scifact_lora.predict --name base_evidence_generate --format evidence
+Untuned (zero-shot) model on validation:
+    uv run python -m scifact_lora.predict --name zeroshot_verdict_generate --format verdict
+    uv run python -m scifact_lora.predict --name zeroshot_verdict_score --format verdict --mode score
+    uv run python -m scifact_lora.predict --name zeroshot_evidence_generate --format evidence
 
 The test set needs --final, and is only for the final evaluation:
     uv run python -m scifact_lora.predict --name <run> --format evidence \\
@@ -21,11 +21,11 @@ from pathlib import Path
 
 from scifact_lora.data import REPO_ROOT, load_split
 from scifact_lora.evaluate import make_record, summarise
-from scifact_lora.modeling import environment_info, generate, get_device, load_model, load_tokenizer, score_candidates
+from scifact_lora.modeling import MODELS, environment_info, generate, get_device, load_model, load_tokenizer, score_candidates
 from scifact_lora.prompts import FORMATS, build_prompt, parse_output, verdict_candidates
 
-# Room for any valid answer: the longest abstract has 42 sentences, and the base model
-# tends to list them all, so a tight limit would cut it off and count that as invalid.
+# Room for any valid answer: the longest abstract has 42 sentences, and an untuned model
+# may list them all, so a tight limit would cut it off and count that as invalid.
 MAX_NEW_TOKENS = {"verdict": 24, "evidence": 128}
 
 
@@ -37,7 +37,7 @@ def run_inference(model, tokenizer, pairs: list[dict], fmt: str, mode: str = "ge
     score     pick the verdict whose complete answer has the highest log-probability
               (format "verdict" only; the output is always valid)
     """
-    prompts = [build_prompt(p, fmt) for p in pairs]
+    prompts = [build_prompt(tokenizer, p, fmt) for p in pairs]
     if mode == "generate":
         outputs = generate(model, tokenizer, prompts, max_new_tokens or MAX_NEW_TOKENS[fmt], batch_size)
         return [make_record(p, parse_output(o, fmt), o) for p, o in zip(pairs, outputs)]
@@ -67,7 +67,8 @@ def main() -> None:
     parser.add_argument("--mode", default="generate", choices=["generate", "score"])
     parser.add_argument("--split", default="val", choices=["val", "test"])
     parser.add_argument("--final", action="store_true", help="required for --split test")
-    parser.add_argument("--adapter", default=None, help="path to a trained LoRA adapter (default: base model)")
+    parser.add_argument("--model", default="0.5b", choices=list(MODELS), help="Qwen2.5-Instruct size")
+    parser.add_argument("--adapter", default=None, help="path to a trained LoRA adapter (default: the untuned model)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N pairs (for quick checks)")
     parser.add_argument("--batch_size", type=int, default=8)
     parser.add_argument("--precision", default="fp32", choices=["fp32", "bf16", "fp16"])
@@ -79,8 +80,9 @@ def main() -> None:
 
     pairs = load_split(args.split)[: args.limit]
     device = get_device()
-    tokenizer = load_tokenizer()
-    model = load_model(precision=args.precision, device=device, adapter=args.adapter)
+    model_name, model_revision = MODELS[args.model]
+    tokenizer = load_tokenizer(model_name, model_revision)
+    model = load_model(model_name, precision=args.precision, device=device, adapter=args.adapter, revision=model_revision)
 
     start = time.time()
     records = run_inference(model, tokenizer, pairs, args.format, args.mode, args.batch_size)
@@ -92,7 +94,7 @@ def main() -> None:
         "metrics": summarise(records, args.format),
         "args": vars(args),
         "inference_seconds": round(elapsed, 1),
-        "environment": environment_info(device),
+        "environment": environment_info(device, model_name, model_revision),
     }
     (out_dir / f"{args.split}_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
 

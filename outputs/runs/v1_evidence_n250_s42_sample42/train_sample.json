@@ -1,0 +1,1007 @@
+{
+  "sample_seed": 42,
+  "pairs": [
+    {
+      "claim_id": 1101,
+      "doc_id": 3874000
+    },
+    {
+      "claim_id": 381,
+      "doc_id": 18340282
+    },
+    {
+      "claim_id": 66,
+      "doc_id": 14806256
+    },
+    {
+      "claim_id": 52,
+      "doc_id": 45638119
+    },
+    {
+      "claim_id": 200,
+      "doc_id": 18231807
+    },
+    {
+      "claim_id": 990,
+      "doc_id": 16472469
+    },
+    {
+      "claim_id": 466,
+      "doc_id": 22544171
+    },
+    {
+      "claim_id": 933,
+      "doc_id": 14711483
+    },
+    {
+      "claim_id": 1327,
+      "doc_id": 22194407
+    },
+    {
+      "claim_id": 955,
+      "doc_id": 2078658
+    },
+    {
+      "claim_id": 263,
+      "doc_id": 11328820
+    },
+    {
+      "claim_id": 472,
+      "doc_id": 7185591
+    },
+    {
+      "claim_id": 774,
+      "doc_id": 32275758
+    },
+    {
+      "claim_id": 789,
+      "doc_id": 15493354
+    },
+    {
+      "claim_id": 1403,
+      "doc_id": 38355793
+    },
+    {
+      "claim_id": 704,
+      "doc_id": 14658685
+    },
+    {
+      "claim_id": 492,
+      "doc_id": 19583924
+    },
+    {
+      "claim_id": 1120,
+      "doc_id": 13907928
+    },
+    {
+      "claim_id": 817,
+      "doc_id": 17814815
+    },
+    {
+      "claim_id": 1246,
+      "doc_id": 7662395
+    },
+    {
+      "claim_id": 881,
+      "doc_id": 14803797
+    },
+    {
+      "claim_id": 1407,
+      "doc_id": 29863668
+    },
+    {
+      "claim_id": 761,
+      "doc_id": 10009203
+    },
+    {
+      "claim_id": 139,
+      "doc_id": 22080671
+    },
+    {
+      "claim_id": 624,
+      "doc_id": 20033112
+    },
+    {
+      "claim_id": 205,
+      "doc_id": 470625
+    },
+    {
+      "claim_id": 945,
+      "doc_id": 4463588
+    },
+    {
+      "claim_id": 336,
+      "doc_id": 2097256
+    },
+    {
+      "claim_id": 367,
+      "doc_id": 27099731
+    },
+    {
+      "claim_id": 777,
+      "doc_id": 32275758
+    },
+    {
+      "claim_id": 602,
+      "doc_id": 3701541
+    },
+    {
+      "claim_id": 1275,
+      "doc_id": 27731651
+    },
+    {
+      "claim_id": 1174,
+      "doc_id": 31272411
+    },
+    {
+      "claim_id": 780,
+      "doc_id": 8246922
+    },
+    {
+      "claim_id": 490,
+      "doc_id": 56893404
+    },
+    {
+      "claim_id": 977,
+      "doc_id": 14075252
+    },
+    {
+      "claim_id": 280,
+      "doc_id": 25001628
+    },
+    {
+      "claim_id": 22,
+      "doc_id": 6490571
+    },
+    {
+      "claim_id": 370,
+      "doc_id": 1550937
+    },
+    {
+      "claim_id": 797,
+      "doc_id": 8551160
+    },
+    {
+      "claim_id": 621,
+      "doc_id": 1642727
+    },
+    {
+      "claim_id": 860,
+      "doc_id": 16066726
+    },
+    {
+      "claim_id": 479,
+      "doc_id": 6325527
+    },
+    {
+      "claim_id": 175,
+      "doc_id": 1710116
+    },
+    {
+      "claim_id": 1269,
+      "doc_id": 13900610
+    },
+    {
+      "claim_id": 349,
+      "doc_id": 13497630
+    },
+    {
+      "claim_id": 1030,
+      "doc_id": 6441369
+    },
+    {
+      "claim_id": 10,
+      "doc_id": 32587939
+    },
+    {
+      "claim_id": 403,
+      "doc_id": 1921218
+    },
+    {
+      "claim_id": 1114,
+      "doc_id": 12824568
+    },
+    {
+      "claim_id": 1069,
+      "doc_id": 4200695
+    },
+    {
+      "claim_id": 105,
+      "doc_id": 36606083
+    },
+    {
+      "claim_id": 853,
+      "doc_id": 24922825
+    },
+    {
+      "claim_id": 1074,
+      "doc_id": 14658685
+    },
+    {
+      "claim_id": 1324,
+      "doc_id": 19912367
+    },
+    {
+      "claim_id": 90,
+      "doc_id": 22406695
+    },
+    {
+      "claim_id": 1288,
+      "doc_id": 4687948
+    },
+    {
+      "claim_id": 20,
+      "doc_id": 3202143
+    },
+    {
+      "claim_id": 594,
+      "doc_id": 19675911
+    },
+    {
+      "claim_id": 37,
+      "doc_id": 5152028
+    },
+    {
+      "claim_id": 953,
+      "doc_id": 3355397
+    },
+    {
+      "claim_id": 710,
+      "doc_id": 22442133
+    },
+    {
+      "claim_id": 454,
+      "doc_id": 4200695
+    },
+    {
+      "claim_id": 346,
+      "doc_id": 11902109
+    },
+    {
+      "claim_id": 378,
+      "doc_id": 17150648
+    },
+    {
+      "claim_id": 356,
+      "doc_id": 6144337
+    },
+    {
+      "claim_id": 1134,
+      "doc_id": 33370
+    },
+    {
+      "claim_id": 340,
+      "doc_id": 7098463
+    },
+    {
+      "claim_id": 333,
+      "doc_id": 29023309
+    },
+    {
+      "claim_id": 790,
+      "doc_id": 15493354
+    },
+    {
+      "claim_id": 160,
+      "doc_id": 52874170
+    },
+    {
+      "claim_id": 24,
+      "doc_id": 3471191
+    },
+    {
+      "claim_id": 378,
+      "doc_id": 10534299
+    },
+    {
+      "claim_id": 686,
+      "doc_id": 4452659
+    },
+    {
+      "claim_id": 726,
+      "doc_id": 36444198
+    },
+    {
+      "claim_id": 919,
+      "doc_id": 16422880
+    },
+    {
+      "claim_id": 565,
+      "doc_id": 16120395
+    },
+    {
+      "claim_id": 1119,
+      "doc_id": 5323845
+    },
+    {
+      "claim_id": 1096,
+      "doc_id": 29638116
+    },
+    {
+      "claim_id": 495,
+      "doc_id": 17077004
+    },
+    {
+      "claim_id": 863,
+      "doc_id": 20568364
+    },
+    {
+      "claim_id": 1126,
+      "doc_id": 21009874
+    },
+    {
+      "claim_id": 474,
+      "doc_id": 4373433
+    },
+    {
+      "claim_id": 43,
+      "doc_id": 7224723
+    },
+    {
+      "claim_id": 524,
+      "doc_id": 14803797
+    },
+    {
+      "claim_id": 1249,
+      "doc_id": 7209559
+    },
+    {
+      "claim_id": 1081,
+      "doc_id": 5691302
+    },
+    {
+      "claim_id": 1106,
+      "doc_id": 6710713
+    },
+    {
+      "claim_id": 313,
+      "doc_id": 6173523
+    },
+    {
+      "claim_id": 617,
+      "doc_id": 18670
+    },
+    {
+      "claim_id": 285,
+      "doc_id": 5548081
+    },
+    {
+      "claim_id": 899,
+      "doc_id": 13106686
+    },
+    {
+      "claim_id": 668,
+      "doc_id": 25148216
+    },
+    {
+      "claim_id": 1162,
+      "doc_id": 15305881
+    },
+    {
+      "claim_id": 1105,
+      "doc_id": 6710713
+    },
+    {
+      "claim_id": 4,
+      "doc_id": 22942787
+    },
+    {
+      "claim_id": 1394,
+      "doc_id": 2251426
+    },
+    {
+      "claim_id": 116,
+      "doc_id": 33872649
+    },
+    {
+      "claim_id": 858,
+      "doc_id": 1982286
+    },
+    {
+      "claim_id": 1257,
+      "doc_id": 581832
+    },
+    {
+      "claim_id": 739,
+      "doc_id": 4446814
+    },
+    {
+      "claim_id": 927,
+      "doc_id": 16390264
+    },
+    {
+      "claim_id": 647,
+      "doc_id": 15041758
+    },
+    {
+      "claim_id": 825,
+      "doc_id": 15319019
+    },
+    {
+      "claim_id": 266,
+      "doc_id": 22405338
+    },
+    {
+      "claim_id": 369,
+      "doc_id": 6826100
+    },
+    {
+      "claim_id": 588,
+      "doc_id": 16999023
+    },
+    {
+      "claim_id": 749,
+      "doc_id": 13868795
+    },
+    {
+      "claim_id": 14,
+      "doc_id": 641786
+    },
+    {
+      "claim_id": 899,
+      "doc_id": 5572127
+    },
+    {
+      "claim_id": 574,
+      "doc_id": 10300888
+    },
+    {
+      "claim_id": 934,
+      "doc_id": 8563659
+    },
+    {
+      "claim_id": 166,
+      "doc_id": 18872233
+    },
+    {
+      "claim_id": 1112,
+      "doc_id": 1686881
+    },
+    {
+      "claim_id": 802,
+      "doc_id": 22180793
+    },
+    {
+      "claim_id": 498,
+      "doc_id": 17077004
+    },
+    {
+      "claim_id": 1261,
+      "doc_id": 13023410
+    },
+    {
+      "claim_id": 17,
+      "doc_id": 1606628
+    },
+    {
+      "claim_id": 1001,
+      "doc_id": 5702790
+    },
+    {
+      "claim_id": 945,
+      "doc_id": 26112696
+    },
+    {
+      "claim_id": 564,
+      "doc_id": 2867345
+    },
+    {
+      "claim_id": 69,
+      "doc_id": 4414547
+    },
+    {
+      "claim_id": 668,
+      "doc_id": 6493422
+    },
+    {
+      "claim_id": 898,
+      "doc_id": 13106686
+    },
+    {
+      "claim_id": 62,
+      "doc_id": 32587939
+    },
+    {
+      "claim_id": 1038,
+      "doc_id": 16287725
+    },
+    {
+      "claim_id": 15,
+      "doc_id": 22080671
+    },
+    {
+      "claim_id": 1161,
+      "doc_id": 13048272
+    },
+    {
+      "claim_id": 1087,
+      "doc_id": 39281140
+    },
+    {
+      "claim_id": 972,
+      "doc_id": 46695481
+    },
+    {
+      "claim_id": 242,
+      "doc_id": 10608822
+    },
+    {
+      "claim_id": 1300,
+      "doc_id": 6421792
+    },
+    {
+      "claim_id": 1158,
+      "doc_id": 12584053
+    },
+    {
+      "claim_id": 635,
+      "doc_id": 1686997
+    },
+    {
+      "claim_id": 224,
+      "doc_id": 6944800
+    },
+    {
+      "claim_id": 592,
+      "doc_id": 14682243
+    },
+    {
+      "claim_id": 67,
+      "doc_id": 21295300
+    },
+    {
+      "claim_id": 1036,
+      "doc_id": 4547102
+    },
+    {
+      "claim_id": 717,
+      "doc_id": 17587795
+    },
+    {
+      "claim_id": 423,
+      "doc_id": 8595678
+    },
+    {
+      "claim_id": 1119,
+      "doc_id": 13907928
+    },
+    {
+      "claim_id": 563,
+      "doc_id": 2867345
+    },
+    {
+      "claim_id": 500,
+      "doc_id": 17930286
+    },
+    {
+      "claim_id": 281,
+      "doc_id": 4632921
+    },
+    {
+      "claim_id": 791,
+      "doc_id": 15984735
+    },
+    {
+      "claim_id": 1248,
+      "doc_id": 7209559
+    },
+    {
+      "claim_id": 1056,
+      "doc_id": 4200695
+    },
+    {
+      "claim_id": 104,
+      "doc_id": 40164383
+    },
+    {
+      "claim_id": 737,
+      "doc_id": 6609935
+    },
+    {
+      "claim_id": 1048,
+      "doc_id": 12486491
+    },
+    {
+      "claim_id": 227,
+      "doc_id": 26973393
+    },
+    {
+      "claim_id": 251,
+      "doc_id": 1568684
+    },
+    {
+      "claim_id": 73,
+      "doc_id": 6076903
+    },
+    {
+      "claim_id": 89,
+      "doc_id": 7521113
+    },
+    {
+      "claim_id": 1109,
+      "doc_id": 13770184
+    },
+    {
+      "claim_id": 1374,
+      "doc_id": 21993510
+    },
+    {
+      "claim_id": 640,
+      "doc_id": 6503185
+    },
+    {
+      "claim_id": 382,
+      "doc_id": 11659421
+    },
+    {
+      "claim_id": 394,
+      "doc_id": 11360768
+    },
+    {
+      "claim_id": 622,
+      "doc_id": 17000834
+    },
+    {
+      "claim_id": 780,
+      "doc_id": 24338780
+    },
+    {
+      "claim_id": 530,
+      "doc_id": 87610599
+    },
+    {
+      "claim_id": 429,
+      "doc_id": 36540079
+    },
+    {
+      "claim_id": 277,
+      "doc_id": 14376683
+    },
+    {
+      "claim_id": 737,
+      "doc_id": 16562534
+    },
+    {
+      "claim_id": 205,
+      "doc_id": 7898952
+    },
+    {
+      "claim_id": 867,
+      "doc_id": 14340571
+    },
+    {
+      "claim_id": 1208,
+      "doc_id": 10284593
+    },
+    {
+      "claim_id": 863,
+      "doc_id": 16361581
+    },
+    {
+      "claim_id": 355,
+      "doc_id": 12800122
+    },
+    {
+      "claim_id": 1205,
+      "doc_id": 5558754
+    },
+    {
+      "claim_id": 1135,
+      "doc_id": 33370
+    },
+    {
+      "claim_id": 1349,
+      "doc_id": 5377642
+    },
+    {
+      "claim_id": 923,
+      "doc_id": 17077004
+    },
+    {
+      "claim_id": 453,
+      "doc_id": 4200695
+    },
+    {
+      "claim_id": 685,
+      "doc_id": 4452659
+    },
+    {
+      "claim_id": 1090,
+      "doc_id": 17628888
+    },
+    {
+      "claim_id": 357,
+      "doc_id": 18111172
+    },
+    {
+      "claim_id": 1004,
+      "doc_id": 301838
+    },
+    {
+      "claim_id": 35,
+      "doc_id": 11705328
+    },
+    {
+      "claim_id": 972,
+      "doc_id": 28617573
+    },
+    {
+      "claim_id": 304,
+      "doc_id": 14797520
+    },
+    {
+      "claim_id": 309,
+      "doc_id": 7821634
+    },
+    {
+      "claim_id": 883,
+      "doc_id": 14803797
+    },
+    {
+      "claim_id": 1050,
+      "doc_id": 19878070
+    },
+    {
+      "claim_id": 998,
+      "doc_id": 16472469
+    },
+    {
+      "claim_id": 601,
+      "doc_id": 12258338
+    },
+    {
+      "claim_id": 969,
+      "doc_id": 19356271
+    },
+    {
+      "claim_id": 69,
+      "doc_id": 5956380
+    },
+    {
+      "claim_id": 996,
+      "doc_id": 16472469
+    },
+    {
+      "claim_id": 579,
+      "doc_id": 34139429
+    },
+    {
+      "claim_id": 480,
+      "doc_id": 6325527
+    },
+    {
+      "claim_id": 670,
+      "doc_id": 5573975
+    },
+    {
+      "claim_id": 331,
+      "doc_id": 9505448
+    },
+    {
+      "claim_id": 782,
+      "doc_id": 8246922
+    },
+    {
+      "claim_id": 1304,
+      "doc_id": 12631697
+    },
+    {
+      "claim_id": 228,
+      "doc_id": 4928057
+    },
+    {
+      "claim_id": 1219,
+      "doc_id": 14864285
+    },
+    {
+      "claim_id": 1228,
+      "doc_id": 25641414
+    },
+    {
+      "claim_id": 293,
+      "doc_id": 10874408
+    },
+    {
+      "claim_id": 278,
+      "doc_id": 14376683
+    },
+    {
+      "claim_id": 449,
+      "doc_id": 3430789
+    },
+    {
+      "claim_id": 676,
+      "doc_id": 857189
+    },
+    {
+      "claim_id": 1239,
+      "doc_id": 4427392
+    },
+    {
+      "claim_id": 1109,
+      "doc_id": 8582337
+    },
+    {
+      "claim_id": 1182,
+      "doc_id": 14541844
+    },
+    {
+      "claim_id": 263,
+      "doc_id": 30041340
+    },
+    {
+      "claim_id": 493,
+      "doc_id": 19583924
+    },
+    {
+      "claim_id": 134,
+      "doc_id": 4695046
+    },
+    {
+      "claim_id": 698,
+      "doc_id": 22544171
+    },
+    {
+      "claim_id": 1075,
+      "doc_id": 14658685
+    },
+    {
+      "claim_id": 1307,
+      "doc_id": 18231807
+    },
+    {
+      "claim_id": 355,
+      "doc_id": 38380061
+    },
+    {
+      "claim_id": 969,
+      "doc_id": 17368516
+    },
+    {
+      "claim_id": 973,
+      "doc_id": 9764256
+    },
+    {
+      "claim_id": 1361,
+      "doc_id": 15488881
+    },
+    {
+      "claim_id": 591,
+      "doc_id": 14682243
+    },
+    {
+      "claim_id": 82,
+      "doc_id": 3619372
+    },
+    {
+      "claim_id": 1000,
+      "doc_id": 16472469
+    },
+    {
+      "claim_id": 1376,
+      "doc_id": 3944632
+    },
+    {
+      "claim_id": 1237,
+      "doc_id": 3654468
+    },
+    {
+      "claim_id": 1247,
+      "doc_id": 5114282
+    },
+    {
+      "claim_id": 1258,
+      "doc_id": 12040627
+    },
+    {
+      "claim_id": 576,
+      "doc_id": 4468861
+    },
+    {
+      "claim_id": 663,
+      "doc_id": 22080671
+    },
+    {
+      "claim_id": 444,
+      "doc_id": 10165258
+    },
+    {
+      "claim_id": 978,
+      "doc_id": 14075252
+    },
+    {
+      "claim_id": 246,
+      "doc_id": 8447873
+    },
+    {
+      "claim_id": 681,
+      "doc_id": 9315213
+    },
+    {
+      "claim_id": 908,
+      "doc_id": 6923961
+    },
+    {
+      "claim_id": 826,
+      "doc_id": 4678846
+    },
+    {
+      "claim_id": 1206,
+      "doc_id": 18909530
+    },
+    {
+      "claim_id": 1157,
+      "doc_id": 12584053
+    },
+    {
+      "claim_id": 866,
+      "doc_id": 37822406
+    },
+    {
+      "claim_id": 1330,
+      "doc_id": 14075252
+    },
+    {
+      "claim_id": 898,
+      "doc_id": 5572127
+    },
+    {
+      "claim_id": 584,
+      "doc_id": 14260013
+    },
+    {
+      "claim_id": 568,
+      "doc_id": 23418635
+    },
+    {
+      "claim_id": 25,
+      "doc_id": 2613775
+    },
+    {
+      "claim_id": 214,
+      "doc_id": 13625993
+    },
+    {
+      "claim_id": 992,
+      "doc_id": 16472469
+    },
+    {
+      "claim_id": 940,
+      "doc_id": 12258338
+    },
+    {
+      "claim_id": 330,
+      "doc_id": 9505448
+    },
+    {
+      "claim_id": 351,
+      "doc_id": 14658685
+    },
+    {
+      "claim_id": 612,
+      "doc_id": 9638032
+    },
+    {
+      "claim_id": 965,
+      "doc_id": 40817021
+    },
+    {
+      "claim_id": 345,
+      "doc_id": 4394817
+    },
+    {
+      "claim_id": 665,
+      "doc_id": 12580014
+    },
+    {
+      "claim_id": 262,
+      "doc_id": 14610165
+    },
+    {
+      "claim_id": 788,
+      "doc_id": 4740447
+    }
+  ],
+  "ordered_pairs_sha256": "ba5092d27530160a27f3ec041703c2fc104e8b99367dfedec1ab6954fb1ad945",
+  "train_split_sha256": "677e02add6fe7cfd296e3913f9a29fb8ccd39964b526d6a07a75722b782f6e8b"
+}

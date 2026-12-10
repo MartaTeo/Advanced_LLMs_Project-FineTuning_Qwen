@@ -1,0 +1,48 @@
+{
+  "epoch": 2,
+  "metrics": {
+    "verdict": {
+      "n": 184,
+      "accuracy": 0.4891304347826087,
+      "macro_f1": 0.4092963922662946,
+      "f1_per_class": {
+        "SUPPORTS": 0.45517241379310347,
+        "REFUTES": 0.16,
+        "NOT_ENOUGH_INFO": 0.6127167630057804
+      },
+      "valid_rate": 1.0,
+      "predicted_share": {
+        "SUPPORTS": 0.3858695652173913,
+        "REFUTES": 0.059782608695652176,
+        "NOT_ENOUGH_INFO": 0.5543478260869565,
+        "INVALID": 0.0
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 33,
+          "REFUTES": 5,
+          "NOT_ENOUGH_INFO": 36,
+          "INVALID": 0
+        },
+        "REFUTES": {
+          "SUPPORTS": 22,
+          "REFUTES": 4,
+          "NOT_ENOUGH_INFO": 13,
+          "INVALID": 0
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 16,
+          "REFUTES": 2,
+          "NOT_ENOUGH_INFO": 53,
+          "INVALID": 0
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.25139664804469275,
+      "sentence_recall": 0.2073732718894009,
+      "sentence_f1": 0.2272727272727273,
+      "label_and_rationale_accuracy": 0.1592920353982301
+    }
+  }
+}

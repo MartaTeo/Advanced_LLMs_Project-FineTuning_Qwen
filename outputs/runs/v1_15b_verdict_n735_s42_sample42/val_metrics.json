@@ -1,0 +1,42 @@
+{
+  "epoch": 2,
+  "metrics": {
+    "verdict": {
+      "n": 184,
+      "accuracy": 0.7336956521739131,
+      "macro_f1": 0.6844476773554787,
+      "f1_per_class": {
+        "SUPPORTS": 0.7407407407407407,
+        "REFUTES": 0.46153846153846156,
+        "NOT_ENOUGH_INFO": 0.851063829787234
+      },
+      "valid_rate": 1.0,
+      "predicted_share": {
+        "SUPPORTS": 0.4782608695652174,
+        "REFUTES": 0.14130434782608695,
+        "NOT_ENOUGH_INFO": 0.3804347826086957,
+        "INVALID": 0.0
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 60,
+          "REFUTES": 8,
+          "NOT_ENOUGH_INFO": 6,
+          "INVALID": 0
+        },
+        "REFUTES": {
+          "SUPPORTS": 20,
+          "REFUTES": 15,
+          "NOT_ENOUGH_INFO": 4,
+          "INVALID": 0
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 8,
+          "REFUTES": 3,
+          "NOT_ENOUGH_INFO": 60,
+          "INVALID": 0
+        }
+      }
+    }
+  }
+}

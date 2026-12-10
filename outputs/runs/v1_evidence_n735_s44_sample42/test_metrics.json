@@ -1,0 +1,73 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 339,
+      "accuracy": 0.6283185840707964,
+      "macro_f1": 0.5195756195354969,
+      "f1_per_class": {
+        "SUPPORTS": 0.6912751677852349,
+        "REFUTES": 0.15217391304347827,
+        "NOT_ENOUGH_INFO": 0.7152777777777778
+      },
+      "valid_rate": 1.0,
+      "predicted_share": {
+        "SUPPORTS": 0.471976401179941,
+        "REFUTES": 0.061946902654867256,
+        "NOT_ENOUGH_INFO": 0.46607669616519176,
+        "INVALID": 0.0
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 103,
+          "REFUTES": 11,
+          "NOT_ENOUGH_INFO": 24,
+          "INVALID": 0
+        },
+        "REFUTES": {
+          "SUPPORTS": 33,
+          "REFUTES": 7,
+          "NOT_ENOUGH_INFO": 31,
+          "INVALID": 0
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 24,
+          "REFUTES": 3,
+          "NOT_ENOUGH_INFO": 103,
+          "INVALID": 0
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.5316455696202531,
+      "sentence_recall": 0.45901639344262296,
+      "sentence_f1": 0.4926686217008797,
+      "evidence_pairs_sentence_precision": 0.6222222222222222,
+      "evidence_pairs_sentence_recall": 0.45901639344262296,
+      "evidence_pairs_sentence_f1": 0.5283018867924528,
+      "label_and_rationale_accuracy": 0.41148325358851673
+    }
+  },
+  "args": {
+    "split": "test",
+    "model": "0.5b",
+    "format": "evidence",
+    "mode": "generate",
+    "batch_size": 8,
+    "precision": "fp32",
+    "adapter": "outputs/adapters/v1_evidence_n735_s44_sample42"
+  },
+  "inference_seconds": 66.2,
+  "environment": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "git_commit": "07e3517875a337a66f2f88d31432c726cc990455",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}

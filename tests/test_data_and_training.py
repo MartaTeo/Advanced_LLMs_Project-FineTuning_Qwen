@@ -3,8 +3,8 @@ import torch
 from transformers import AutoModelForCausalLM
 
 from scifact_lora.data import load_split
-from scifact_lora.modeling import MODEL_NAME, load_tokenizer
-from scifact_lora.prompts import build_target
+from scifact_lora.modeling import MODEL_NAME, MODEL_REVISION, encode, generate, load_tokenizer
+from scifact_lora.prompts import build_prompt, build_target
 from scifact_lora.train import accumulation_divisor, IGNORE, collate, encode_example, target_loss, training_subset
 
 
@@ -28,7 +28,24 @@ def test_loss_only_on_target_and_eos():
     target = [t for t in example["labels"] if t != IGNORE]
     assert tokenizer.decode(target[:-1]) == build_target(pair, "evidence")
     assert target[-1] == tokenizer.eos_token_id
+    assert tokenizer.eos_token == "<|im_end|>"  # the end of an assistant turn, where generation stops
     assert example["input_ids"][-len(target):] == target
+
+
+def test_generate_is_plain_greedy_decoding():
+    """The checkpoint's generation_config (repetition penalty, sampling) must not leak into generate()."""
+    tokenizer = load_tokenizer()
+    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, revision=MODEL_REVISION, dtype=torch.float32).eval()
+    prompt = build_prompt(tokenizer, load_split("val")[0], "evidence")
+    ids = encode(tokenizer, prompt)
+    with torch.no_grad():
+        for _ in range(24):
+            next_id = model(input_ids=torch.tensor([ids])).logits[0, -1].argmax().item()
+            ids.append(next_id)
+            if next_id == tokenizer.eos_token_id:
+                break
+    expected = tokenizer.decode(ids[len(encode(tokenizer, prompt)):], skip_special_tokens=True)
+    assert generate(model, tokenizer, [prompt], max_new_tokens=24) == [expected]
 
 
 def test_target_loss_matches_library_loss():
@@ -36,7 +53,7 @@ def test_target_loss_matches_library_loss():
     tokenizer = load_tokenizer()
     pairs = load_split("train")[:3]
     batch = collate([encode_example(tokenizer, p, "evidence") for p in pairs], tokenizer.pad_token_id)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, dtype=torch.float32).eval()
+    model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, revision=MODEL_REVISION, dtype=torch.float32).eval()
     with torch.no_grad():
         assert target_loss(model, batch).item() == pytest.approx(model(**batch).loss.item(), rel=1e-4)
 

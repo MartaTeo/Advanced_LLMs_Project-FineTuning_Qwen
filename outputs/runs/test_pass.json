@@ -1,0 +1,54 @@
+{
+  "split": "test",
+  "started": "2026-12-09T18:41:53+00:00",
+  "finished": "2026-12-09T19:27:05+00:00",
+  "models": {
+    "0.5b": [
+      "Qwen/Qwen2.5-0.5B-Instruct",
+      "7ae557604adf67be50417f59c2c2f167def9a775"
+    ],
+    "1.5b": [
+      "Qwen/Qwen2.5-1.5B-Instruct",
+      "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+    ]
+  },
+  "environment": {
+    "git_commit": "07e3517875a337a66f2f88d31432c726cc990455",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  },
+  "systems": [
+    "baseline_majority",
+    "baseline_claim_only",
+    "baseline_tfidf_top3",
+    "zeroshot_verdict_generate",
+    "zeroshot_verdict_score",
+    "zeroshot_evidence_generate",
+    "v1_verdict_n250_s42_sample42",
+    "v1_verdict_n500_s42_sample42",
+    "v1_verdict_n735_s42_sample42",
+    "v1_verdict_n735_s43_sample42",
+    "v1_verdict_n735_s44_sample42",
+    "v1_evidence_n250_s42_sample42",
+    "v1_evidence_n500_s42_sample42",
+    "v1_evidence_n735_s42_sample42",
+    "v1_evidence_n735_s43_sample42",
+    "v1_evidence_n735_s44_sample42",
+    "zeroshot_15b_verdict_generate",
+    "zeroshot_15b_verdict_score",
+    "zeroshot_15b_evidence_generate",
+    "v1_15b_verdict_n735_s42_sample42",
+    "v1_15b_verdict_n735_s43_sample42",
+    "v1_15b_verdict_n735_s44_sample42",
+    "v1_15b_evidence_n735_s42_sample42",
+    "v1_15b_evidence_n735_s43_sample42",
+    "v1_15b_evidence_n735_s44_sample42"
+  ],
+  "resumed": false
+}

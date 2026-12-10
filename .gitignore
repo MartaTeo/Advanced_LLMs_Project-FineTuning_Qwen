@@ -8,6 +8,7 @@ __pycache__/
 outputs/adapters/
 outputs/checkpoints/
 outputs/smoke/
+outputs/plans/
 
 # OS and editors
 .DS_Store

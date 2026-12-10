@@ -1,0 +1,73 @@
+{
+  "metrics": {
+    "verdict": {
+      "n": 339,
+      "accuracy": 0.49262536873156343,
+      "macro_f1": 0.3947256463799589,
+      "f1_per_class": {
+        "SUPPORTS": 0.5055762081784386,
+        "REFUTES": 0.0975609756097561,
+        "NOT_ENOUGH_INFO": 0.581039755351682
+      },
+      "valid_rate": 1.0,
+      "predicted_share": {
+        "SUPPORTS": 0.3864306784660767,
+        "REFUTES": 0.032448377581120944,
+        "NOT_ENOUGH_INFO": 0.5811209439528023,
+        "INVALID": 0.0
+      },
+      "confusion": {
+        "SUPPORTS": {
+          "SUPPORTS": 68,
+          "REFUTES": 6,
+          "NOT_ENOUGH_INFO": 64,
+          "INVALID": 0
+        },
+        "REFUTES": {
+          "SUPPORTS": 29,
+          "REFUTES": 4,
+          "NOT_ENOUGH_INFO": 38,
+          "INVALID": 0
+        },
+        "NOT_ENOUGH_INFO": {
+          "SUPPORTS": 34,
+          "REFUTES": 1,
+          "NOT_ENOUGH_INFO": 95,
+          "INVALID": 0
+        }
+      }
+    },
+    "evidence": {
+      "sentence_precision": 0.2331288343558282,
+      "sentence_recall": 0.20765027322404372,
+      "sentence_f1": 0.21965317919075145,
+      "evidence_pairs_sentence_precision": 0.32340425531914896,
+      "evidence_pairs_sentence_recall": 0.20765027322404372,
+      "evidence_pairs_sentence_f1": 0.2529118136439268,
+      "label_and_rationale_accuracy": 0.1722488038277512
+    }
+  },
+  "args": {
+    "split": "test",
+    "model": "0.5b",
+    "format": "evidence",
+    "mode": "generate",
+    "batch_size": 8,
+    "precision": "fp32",
+    "adapter": "outputs/adapters/v1_evidence_n250_s42_sample42"
+  },
+  "inference_seconds": 68.4,
+  "environment": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "git_commit": "07e3517875a337a66f2f88d31432c726cc990455",
+    "git_dirty": false,
+    "device": "mps",
+    "machine": "Darwin arm64, arm",
+    "gpu": "Apple MPS",
+    "python": "3.12.13",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "peft": "0.22.0"
+  }
+}

@@ -1,6 +1,0 @@
-run,validation_pairs,training_pairs,seed,best_epoch,mode
-Original: verdict,184,0,not recorded here,not applicable,generate
-Original: scored verdict,184,0,not recorded here,not applicable,score
-Original: evidence first,184,0,not recorded here,not applicable,generate
-A: verdict only,184,250,42,3,generate
-B: evidence first,184,250,42,2,generate

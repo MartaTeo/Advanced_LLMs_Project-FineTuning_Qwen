@@ -34,6 +34,9 @@ def test_evidence_metrics():
     m = evidence_metrics(records)
     assert m["sentence_precision"] == pytest.approx(2 / 4)
     assert m["sentence_recall"] == pytest.approx(2 / 3)
+    # the NEI pair's false positive drops out of the evidence-pairs scope
+    assert m["evidence_pairs_sentence_precision"] == pytest.approx(2 / 3)
+    assert m["evidence_pairs_sentence_recall"] == pytest.approx(2 / 3)
     assert m["label_and_rationale_accuracy"] == pytest.approx(1 / 2)
 
 
