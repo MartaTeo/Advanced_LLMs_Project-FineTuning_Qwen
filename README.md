@@ -100,11 +100,7 @@ uv run python -m scifact_lora.predict --name zeroshot_evidence_generate --format
 uv run python scripts/prepare_comparison_runs.py --run
 ```
 
-Settings (the defaults of `scifact_lora.train`):
-- LoRA r 16, alpha 32, dropout 0.05 on q/k/v/o (0.44% of the weights);
-- learning rate 2e-4, cosine schedule with 6% warm-up;
-- 3 epochs, effective batch 16 (micro-batch 1 × 16 accumulation steps), fp32, `max_length` 2,048;
-- loss on the answer tokens only; after each epoch the model generates on validation, and the epoch with the best validation macro-F1 is kept.
+The settings are the defaults of `scifact_lora.train`, listed under [Training settings](#training-settings).
 
 **A larger model, Qwen2.5-1.5B-Instruct:** does evidence-first help more at a larger size? The untuned 1.5B model in the same three modes (`--model 1.5b --name zeroshot_15b_...`), then A and B at 735 pairs with seeds 42, 43 and 44, with the same settings except gradient checkpointing, which gives the same results with less memory (9–10 GB instead of 24). 42–49 minutes per run on an M3 Max:
 
@@ -143,6 +139,32 @@ Each system's test predictions and metrics go next to its validation files, and 
 - **Targets** end with `<|im_end|>`, where generation stops.
 - **Decoding** is plain greedy. The checkpoint's `generation_config.json` sets sampling and a repetition penalty of 1.1, so `generate()` sets every option itself.
 
+## Training settings
+
+The same for every run, A and B, 0.5B and 1.5B, unless the table says otherwise. Each run records its settings in `outputs/runs/<name>/run_info.json`.
+
+| Setting | Value |
+|---|---|
+| Checkpoint | `Qwen/Qwen2.5-0.5B-Instruct` @ `7ae5576`; `Qwen/Qwen2.5-1.5B-Instruct` @ `989aa79` |
+| Fine-tuning | LoRA (`peft`), base weights frozen |
+| LoRA rank / alpha / dropout | 16 / 32 / 0.05 |
+| LoRA target modules | `q_proj`, `k_proj`, `v_proj`, `o_proj` (attention only) |
+| Trainable parameters | 2.16M of 494M (0.44%) at 0.5B; 4.36M of 1.54B (0.28%) at 1.5B |
+| Optimiser | AdamW, weight decay 0 |
+| Learning rate | 2e-4 |
+| Schedule | linear warm-up over 6% of the steps (8 of 138 at 735 pairs), then cosine decay to 0 |
+| Batch | micro-batch 1 × 16 gradient-accumulation steps = 16 pairs per step |
+| Epochs | 3 (46 steps per epoch at 735 pairs) |
+| Epoch kept | the one with the best validation macro-F1, checked after each epoch |
+| Loss | mean cross-entropy over the answer tokens only (prompt tokens masked) |
+| Maximum length | 2,048 tokens (no training example is longer) |
+| Precision | fp32 |
+| Gradient checkpointing | 1.5B only (same results, less memory) |
+| Training seeds | 42, 43, 44 at 735 pairs; 42 at 250 and 500 pairs |
+| Training-sample seed | 42 for every run, so A, B and every seed see the same pairs |
+| Decoding | greedy, at most 24 new tokens (A) or 128 (B) |
+| Hardware | one Apple M3 Max, PyTorch MPS backend |
+
 ## Repository layout
 
 - `src/scifact_lora/`
@@ -157,7 +179,7 @@ Each system's test predictions and metrics go next to its validation files, and 
 - `scripts/`: `make_splits.py`, `prepare_comparison_runs.py`, `run_baselines.py`, `run_gold_evidence.py`, `run_test_pass.py`
 - `notebooks/analysis.ipynb`, in three parts:
 	- data: example lengths and the grouped split
-	- results: main table, training size, A vs B with confidence intervals, per-class F1, evidence, compute, the 1.5B model
+	- results: main table, training size, A vs B with confidence intervals, per-class F1, evidence, training settings and curves, compute, the 1.5B model
 	- error analysis: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict, B with gold evidence
 - `tests/`: unit tests
 
