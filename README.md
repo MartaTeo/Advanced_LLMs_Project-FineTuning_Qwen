@@ -1,4 +1,4 @@
-# Scientific claim verification with Qwen2.5-Instruct and LoRA
+# Scientific claim verification with Qwen2.5-Instruct: LoRA and a QLoRA follow-up
 
 Does training a small model to point at the evidence before giving its verdict help it verify scientific claims?
 
@@ -7,9 +7,9 @@ Given a claim and one abstract with numbered sentences, the model decides whethe
 - **A, verdict only**: the target is `{"verdict": "REFUTES"}`
 - **B, evidence then verdict**: the target is `{"evidence": [4, 7], "verdict": "REFUTES"}` (sentence numbers from 0)
 
-## Results (test, 339 pairs)
+## Main LoRA results (test, 339 pairs)
 
-Macro-F1 is the main metric. A predicts the verdict only; B lists the evidence sentences, then the verdict. Both are fine-tuned on all 735 training pairs, and their rows are the mean ± SD over seeds 42, 43 and 44. The test set was scored once, after every choice was fixed; validation macro-F1 (184 pairs) is shown for comparison.
+Macro-F1 is the main metric. A predicts the verdict only; B lists the evidence sentences, then the verdict. Both are fine-tuned on all 735 training pairs, and their rows are the mean ± SD over seeds 42, 43 and 44. The main LoRA test pass was run once, after the experimental choices were fixed; validation macro-F1 (184 pairs) is shown for comparison.
 
 | Model | System | Macro-F1 | Accuracy | REFUTES F1 | Validation macro-F1 |
 |---|---|---|---|---|---|
@@ -26,14 +26,78 @@ The untuned rows use A's prompt. Smaller training sets (250 and 500 pairs) and t
 
 - Fine-tuning lifts the 0.5B model from 0.21 to about 0.52, and every 735-pair run beats the claim-only baseline.
 - The 1.5B model scores about 0.15 higher, for both approaches.
-- A and B are level at both sizes: A − B is 0.02, 95% interval [−0.02, 0.06], at 0.5B and 0.01 [−0.03, 0.05] at 1.5B. A's 1.5B lead on validation (0.06) did not hold on test.
+- The paired comparisons show no clear verdict advantage for either approach: A − B is 0.02, 95% interval [−0.02, 0.06], at 0.5B and 0.01 [−0.03, 0.05] at 1.5B. A's 1.5B lead on validation (0.06) did not hold on test.
 - REFUTES is the hard class: the models often read it as SUPPORTS, especially B at 0.5B.
 - B's evidence F1 on SUPPORTS / REFUTES pairs is 0.50 at 0.5B and 0.61 at 1.5B, against 0.42 for TF-IDF top 3.
-- On validation, B given the gold evidence stops missing evidence but is still no better than A on REFUTES: evidence-first doesn't help the model tell which way the evidence points.
+- Supplying gold evidence raises B's accuracy on SUPPORTS / REFUTES validation pairs from 0.55 to 0.69 at 0.5B and from 0.63 to 0.73 at 1.5B. Contradiction errors persist: REFUTES recall with gold evidence is 0.26 and 0.57, respectively.
 
 Details: [`notebooks/analysis.ipynb`](notebooks/analysis.ipynb).
 
-## Setup
+## Exploratory QLoRA follow-up
+
+Notebook: [`notebooks/04_SciFact_QLoRA_Colab.ipynb`](notebooks/04_SciFact_QLoRA_Colab.ipynb) · [Open in Colab](https://colab.research.google.com/github/MartaTeo/Advanced_LLMs_Project-FineTuning_Qwen/blob/main/notebooks/04_SciFact_QLoRA_Colab.ipynb)
+
+The follow-up asks whether changing adapter coverage or the answer loss improves the 4-bit setup. It uses frozen **NF4 weights with double quantization and FP32 computation**, the same 735 training pairs and 184 validation pairs, and seeds 42–44. Completed runs retain the main learning rate (`2e-4`), warmup ratio (`0.06`), three epochs, adapter rank/alpha/dropout (`16/32/0.05`), and effective batch size of 16. The three conditions are tested separately:
+
+| Condition | Change from baseline QLoRA | Completed runs |
+|---|---|---:|
+| Baseline | Attention adapters: `q_proj`, `k_proj`, `v_proj`, `o_proj` | 12: two sizes × A/B × three seeds |
+| + MLP adapters | Also adapt `gate_proj`, `up_proj`, `down_proj` | 12: two sizes × A/B × three seeds |
+| Verdict weighting | Give tokens overlapping the verdict value 3× weight in B's answer loss | 6: two sizes × three seeds |
+
+**30 runs are included in the completed validation comparison.** The notebook plans another six 1.5B runs with learning rate `1e-4` and warmup ratio `0.15`; execution was interrupted in that condition, so no completed schedule comparison is reported. The exported test-selection log lists 31 candidate adapters, while the campaign summary contains 30 runs. The extra candidate's individual run record needs checking before claiming a larger completed campaign; none of the ten tested adapters is a schedule variant.
+
+### Validation results
+
+Verdict macro-F1, **mean ± sample SD across three seeds**. A predicts only the verdict; B lists evidence then the verdict.
+
+| Model | Condition | A | B |
+|---|---|---|---|
+| 0.5B | Baseline QLoRA | 0.545 ± 0.035 | 0.472 ± 0.069 |
+| 0.5B | + MLP adapters | 0.587 ± 0.052 | 0.572 ± 0.026 |
+| 0.5B | Verdict weighting | — | 0.455 ± 0.076 |
+| 1.5B | Baseline QLoRA | 0.713 ± 0.015 | 0.658 ± 0.016 |
+| 1.5B | + MLP adapters | 0.730 ± 0.022 | 0.732 ± 0.013 |
+| 1.5B | Verdict weighting | — | 0.722 ± 0.003 |
+
+- MLP adapters improve validation macro-F1 in **all 12 matched runs**, with the largest mean gains for B: +0.100 at 0.5B and +0.074 at 1.5B.
+- Verdict weighting helps 1.5B B on validation (+0.064 in mean F1), but lowers the 0.5B mean by 0.017. It is not a consistent improvement across model sizes.
+- MLP adapters increase trainable capacity as well as adapter coverage. These experiments do not isolate placement from parameter count. Reduced variability for B is also not a general stability improvement: A's seed standard deviations increase.
+
+### Test results for ten validation-selected adapters
+
+The notebook ranks available adapters by their best validation macro-F1 and evaluates the **top ten on the same 339 test pairs**. All selected adapters are 1.5B models. These are exploratory selected-checkpoint results with unequal seed coverage, not another complete three-seed A/B comparison.
+
+| Validation rank | Condition | Format | Seed | Validation macro-F1 | Test macro-F1 |
+|---:|---|---|---:|---:|---:|
+| 1 | + MLP | A | 42 | 0.7447 | 0.7201 |
+| 2 | + MLP | B | 42 | 0.7444 | 0.7063 |
+| 3 | + MLP | A | 44 | 0.7410 | 0.7450 |
+| 4 | + MLP | B | 44 | 0.7332 | 0.7051 |
+| 5 | Verdict weighting | B | 43 | 0.7241 | 0.6741 |
+| 6 | Verdict weighting | B | 44 | 0.7224 | 0.7032 |
+| 7 | Baseline QLoRA | A | 44 | 0.7217 | 0.6789 |
+| 8 | Baseline QLoRA | A | 42 | 0.7209 | 0.6318 |
+| 9 | + MLP | B | 43 | 0.7187 | 0.7168 |
+| 10 | Verdict weighting | B | 42 | 0.7180 | 0.6885 |
+
+The validation-selected top-ranked adapter scores **0.7201** on test. The highest observed test score, **0.7450**, belongs to the adapter ranked third on validation; it must not be presented as a validation-selected winner. For the two available matched A seeds (42 and 44), adding MLP adapters improves test F1 by **0.0883 and 0.0661**, averaging approximately **+0.077**. No attention-only B adapter was selected, so these test outputs cannot establish MLP or verdict-weighting gains over baseline B.
+
+The notebook finds six matching historical LoRA runs, all at 0.5B: baseline QLoRA averages 0.053 lower validation F1 for A and 0.088 lower for B. Missing 1.5B matches in this lookup do not mean no 1.5B LoRA experiments exist. Hardware, software versions and execution backends differ; these comparisons do not isolate quantization or establish a controlled memory or speed advantage.
+
+### Run the Colab notebook
+
+1. Open the notebook using the Colab link above and select an **NVIDIA GPU** runtime.
+2. Authorize Google Drive. The notebook expects the project under `MyDrive/Advanced_LLM_Project/AdvancedLLM_Project/Advanced_LLMs_Project-FineTuning_Qwen`. Copy the repository's `data/` directory, including `splits/`, into that project directory, or change `DRIVE_PROJECT` to your existing location. The later test cell also needs `claims_dev.jsonl` and `splits/test.csv`.
+3. Run from the top. The notebook loads source commit `ed1e82f127eb35a8f0e67162c4deab9c21f54c01` and installs Transformers `4.57.3`, PEFT `0.18.0`, Accelerate `1.12.0` and bitsandbytes `0.49.0`, keeping Colab's CUDA PyTorch build. Restart the runtime if requested.
+4. Use `SMOKE = True` for four short pipeline checks, or leave `SMOKE = False` for the planned 36-run campaign. A full campaign can take many hours and may exceed one hosted session.
+5. Completed runs with matching settings are reused. Interrupted runs require a new `RUN_TAG` or moving the incomplete run and adapter folders aside before retrying. Complete the intended training protocol before running the separate top-ten test cell; do not select further settings using its test scores.
+
+Results persist on Drive under `outputs/qlora_outputs/`: adapters in `full/adapters/`, run settings/logs/validation predictions in `full/runs/`, and timestamped test reports in `test_reports/`. Test reports include `selected_by_validation.csv`, `test_scores_by_run.csv` and per-adapter predictions and metrics. The top-ten cell creates a new report directory each time; it does not enforce the main LoRA script's one-time-test guard.
+
+The exported runtime reports an **NVIDIA L4, PyTorch 2.14.1+cu130 and CUDA 13.0**. Earlier runs were reused, so their hardware and package attribution must come from each `run_info.json`, not the final runtime alone. The Colab dependency setup is separate from the main LoRA `uv` environment described below.
+
+## Setup for the main LoRA pipeline
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then from the repo root:
 
@@ -55,14 +119,14 @@ Without uv, `pip install -e . --group dev` (pip 25.1 or later, Python 3.12) also
 |---|---|---|---|---|---|
 | train | `claims_train.jsonl` | 735 | 296 | 155 | 284 |
 | val | `claims_train.jsonl` | 184 | 74 | 39 | 71 |
-| test | `claims_dev.jsonl` | 339 | held out | held out | held out |
+| test | `claims_dev.jsonl` | 339 | 138 | 71 | 130 |
 
 - **Grouped split:** a claim and its negation often share an abstract, so train and val are split by connected groups of claims and abstracts. No claim or abstract appears in both.
-- **Test set:** `claims_test.jsonl` has no public labels, so the official dev claims are our test set. Nothing looks at them until the final evaluation, which scores every system once.
+- **Test set:** `claims_test.jsonl` has no public labels, so the official dev claims are our test set. The main LoRA experiments held these pairs out until their final evaluation. The later QLoRA follow-up reused the same test set after the main results had been inspected, so it is exploratory.
 
 ## Reproducing the experiments
 
-Every reported run used one Apple M3 Max. Each command picks the device itself: CUDA, then MPS, then CPU.
+The main LoRA runs used one Apple M3 Max; the QLoRA follow-up uses a separate Colab CUDA workflow described above. Each command picks the device itself: CUDA, then MPS, then CPU.
 
 **Check the pipeline:**
 
@@ -114,7 +178,7 @@ uv run python scripts/prepare_comparison_runs.py --model 1.5b --tag v1_15b --siz
 uv run python scripts/run_gold_evidence.py
 ```
 
-**Final evaluation on test**, once, for every system: the 3 baselines and, for each model size, the untuned model in its 3 modes and the adapters (10 for 0.5B, 6 for 1.5B). The script checks first that every adapter exists, that nothing has test results yet and that the code is committed, and it never overwrites a test result:
+**Main LoRA final evaluation on test**, once, for every system in that experiment: the 3 baselines and, for each model size, the untuned model in its 3 modes and the adapters (10 for 0.5B, 6 for 1.5B). The script checks first that every adapter exists, that nothing has test results yet and that the code is committed, and it never overwrites a test result:
 
 ```bash
 uv run python scripts/run_test_pass.py --dry_run
@@ -141,7 +205,7 @@ Each system's test predictions and metrics go next to its validation files, and 
 
 ## Training settings
 
-The same for every run, A and B, 0.5B and 1.5B, unless the table says otherwise. Each run records its settings in `outputs/runs/<name>/run_info.json`.
+The same for every main LoRA run, A and B, 0.5B and 1.5B, unless the table says otherwise. QLoRA variants are documented separately above. Each run records its settings in `outputs/runs/<name>/run_info.json`.
 
 | Setting | Value |
 |---|---|
@@ -181,6 +245,7 @@ The same for every run, A and B, 0.5B and 1.5B, unless the table says otherwise.
 	- data: example lengths and the grouped split
 	- results: main table, training size, A vs B with confidence intervals, per-class F1, evidence, training settings and curves, compute, the 1.5B model
 	- error analysis: REFUTES errors, persistent errors, claim / negation couples, evidence vs verdict, B with gold evidence
+- `notebooks/04_SciFact_QLoRA_Colab.ipynb`: Colab QLoRA follow-up, executed validation outputs and selected-checkpoint test results
 - `tests/`: unit tests
 
 ## Working on the code
